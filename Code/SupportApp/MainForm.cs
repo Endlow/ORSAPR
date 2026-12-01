@@ -18,11 +18,12 @@ namespace SupportApp
 
         private readonly SupportBuilder _builder = new SupportBuilder();
         private readonly Label _statusLabel = new Label();
+        private bool _showingValidationErrors;
 
         public MainForm()
         {
             Text = "Опора с пазом — КОМПАС-3D";
-            ClientSize = new Size(560, 440);
+            ClientSize = new Size(440, 415);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -32,7 +33,7 @@ namespace SupportApp
             {
                 Text = "Параметры опоры",
                 Location = new Point(16, 12),
-                Size = new Size(528, 270)
+                Size = new Size(408, 270)
             };
             _parametersControl.Dock = DockStyle.Fill;
             parametersGroup.Controls.Add(_parametersControl);
@@ -41,46 +42,64 @@ namespace SupportApp
             {
                 Text = "Сбросить",
                 Location = new Point(16, 292),
-                Size = new Size(120, 32)
+                Size = new Size(90, 32)
             };
             resetButton.Click += (sender, e) => ResetParameters();
 
             var sketchButton = new Button
             {
                 Text = "Показать эскиз",
-                Location = new Point(144, 292),
-                Size = new Size(150, 32)
+                Location = new Point(114, 292),
+                Size = new Size(135, 32)
             };
             sketchButton.Click += (sender, e) => ShowSketch();
 
             var buildButton = new Button
             {
                 Text = "Построить модель",
-                Location = new Point(304, 292),
-                Size = new Size(240, 32),
+                Location = new Point(257, 292),
+                Size = new Size(167, 32),
                 BackColor = Color.FromArgb(0, 120, 215),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
             };
             buildButton.Click += OnBuildModelClick;
 
-            _statusLabel.Location = new Point(16, 336);
-            _statusLabel.Size = new Size(528, 80);
-            _statusLabel.ForeColor = Color.Firebrick;
+            // Область прокручивается, если ошибок несколько или сообщение длинное.
+            var statusPanel = new Panel
+            {
+                Location = new Point(16, 334),
+                Size = new Size(408, 68),
+                AutoScroll = true
+            };
+            _statusLabel.AutoSize = true;
+            _statusLabel.MaximumSize = new Size(380, 0);
+            _statusLabel.ForeColor = Color.FromArgb(153, 105, 0);
+            statusPanel.Controls.Add(_statusLabel);
 
             Controls.AddRange(new Control[]
             {
-                parametersGroup, resetButton, sketchButton, buildButton, _statusLabel
+                parametersGroup, resetButton, sketchButton, buildButton, statusPanel
             });
 
             _parametersControl.ParametersChanged += (sender, e) =>
-                _statusLabel.Text = string.Empty;
+            {
+                if (_showingValidationErrors)
+                {
+                    ValidateParameters(_parametersControl.GetParameters());
+                }
+                else
+                {
+                    _statusLabel.Text = string.Empty;
+                }
+            };
 
             ResetParameters();
         }
 
         private void ResetParameters()
         {
+            _showingValidationErrors = false;
             _parametersControl.SetDefault();
             _statusLabel.Text = string.Empty;
         }
@@ -99,8 +118,6 @@ namespace SupportApp
         /// </summary>
         private void OnBuildModelClick(object sender, EventArgs e)
         {
-            _parametersControl.ClearErrors();
-
             SupportParameters parameters = _parametersControl.GetParameters();
             if (ValidateParameters(parameters).Count > 0)
             {
@@ -111,20 +128,17 @@ namespace SupportApp
         }
 
         /// <summary>
-        /// Проверяет параметры и при наличии ошибок отображает их на контроле
-        /// и в едином окне ошибки. Возвращает список найденных ошибок.
+        /// Проверяет параметры и при наличии ошибок отображает их
+        /// в области состояния. Возвращает список найденных ошибок.
         /// </summary>
         private IReadOnlyList<ValidationError> ValidateParameters(SupportParameters parameters)
         {
             var errors = parameters.Validate();
 
-            if (errors.Count > 0)
-            {
-                _parametersControl.ApplyErrors(errors);
-                ShowError("Проверьте параметры:\n\n" +
-                    string.Join("\n\n", errors.Select(x => x.Message)));
-                _statusLabel.Text = "Проверьте значения параметров.";
-            }
+            _showingValidationErrors = errors.Count > 0;
+            _statusLabel.Text = _showingValidationErrors
+                ? "Проверьте параметры:\n" + string.Join("\n", errors.Select(x => x.Message))
+                : string.Empty;
 
             return errors;
         }
@@ -149,31 +163,15 @@ namespace SupportApp
 
                 _builder.Build(parameters, path);
                 _statusLabel.Text = "Модель построена: " + path;
-
-                MessageBox.Show(this,
-                    "Модель опоры с пазом построена и сохранена:\n" + path,
-                    "Построение завершено",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                ShowError("Не удалось построить модель:\n" + ex.Message);
                 _statusLabel.Text = "Ошибка: " + ex.Message;
             }
             finally
             {
                 Cursor = Cursors.Default;
             }
-        }
-
-        /// <summary>
-        /// Единое окно ошибки для валидации и для ошибок построения.
-        /// Используется одним и тем же способом во всех сценариях.
-        /// </summary>
-        private void ShowError(string message)
-        {
-            MessageBox.Show(this, message, "Ошибка построения",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

@@ -2,8 +2,7 @@
 """UML-диаграмма классов плагина «Опора с пазом»: раскладка и рендер.
 
 Диаграмма переработана: компактная двухколоночная раскладка, крупные подписи
-(читаемы в Word при 100 %), подписанные связи (композиция / использование)
-и кратности. Исходник для редактирования — SupportClassDiagram.drawio,
+(читаемы в Word при 100 %), связи в нотации UML и кратности у композиций. Исходник для редактирования — SupportClassDiagram.drawio,
 он строится из той же раскладки (make_drawio.py).
 """
 
@@ -44,23 +43,20 @@ CLASSES = [
     dict(id="mainForm", name="MainForm", col=0,
          fields=["- _parametersControl : SupportParametersControl",
                  "- _builder : SupportBuilder",
-                 "- _statusLabel : Label"],
+                 "- _statusLabel : Label",
+                 "- _showingValidationErrors : bool"],
          methods=["+ MainForm()",
                   "- OnBuildModelClick(sender, e) : void",
                   "- ValidateParameters(parameters) : IReadOnlyList<ValidationError>",
                   "- BuildModel(parameters) : void",
-                  "- ShowError(message) : void",
                   "# OnFormClosed(e) : void"]),
     dict(id="control", name="SupportParametersControl", col=0,
          fields=["- _fields : Dictionary<SupportParameter, NumericUpDown>",
-                 "- _toolTip : ToolTip"],
+                 "- _throughSlot : CheckBox"],
          methods=["+ SupportParametersControl()",
                   "+ GetParameters() : SupportParameters",
                   "+ SetParameters(parameters) : void",
-                  "+ SetDefault() : void",
-                  "+ ClearErrors() : void",
-                  "+ SetError(parameter, message) : void",
-                  "+ ApplyErrors(errors) : void"]),
+                  "+ SetDefault() : void"]),
     dict(id="parameters", name="SupportParameters", col=0,
          fields=["+ SupportLength : double",
                  "+ SupportWidth : double",
@@ -68,24 +64,24 @@ CLASSES = [
                  "+ GrooveLength : double",
                  "+ GrooveHeight : double",
                  "+ GrooveDepth : double",
-                 "+ ThroughSlot : bool",
-                 "+ GrooveEndMargin : double = 10",
-                 "+ GrooveVerticalMargin : double = 20",
-                 "+ GrooveBackMargin : double = 10"],
+                 "+ ThroughSlot : bool"],
          methods=["+ Default() : SupportParameters",
                   "+ Validate() : IReadOnlyList<ValidationError>"]),
     dict(id="validation", name="ValidationError", col=0,
-         fields=["+ Parameter : SupportParameter",
-                 "+ Message : string"],
+         fields=["+ Parameter : SupportParameter {readOnly}",
+                 "+ Message : string {readOnly}"],
          methods=["+ ValidationError(parameter, message)"]),
+    dict(id="parameterEnum", name="«enumeration» SupportParameter", col=1,
+         fields=["SupportLength", "SupportWidth", "SupportHeight", "GrooveLength", "GrooveHeight", "GrooveDepth"],
+         methods=[]),
     dict(id="builder", name="SupportBuilder", col=1,
          fields=["- _wrapper : Kompas3DWrapper"],
          methods=["+ SupportBuilder()",
                   "+ SupportBuilder(wrapper)",
-                  "+ Build(parameters, path) : string",
+                  "+ Build(parameters, filePath) : string",
                   "- BuildBase(parameters) : void",
                   "- BuildSlot(parameters) : void",
-                  "+ SaveModel(path) : void",
+                  "+ SaveModel(filePath) : void",
                   "+ CloseModel() : void",
                   "+ Dispose() : void"]),
     dict(id="wrapper", name="Kompas3DWrapper", col=1,
@@ -105,8 +101,8 @@ CLASSES = [
                   "+ Dispose() : void"]),
     dict(id="launcher", name="KompasLauncher", col=1,
          fields=["- _kompas : KompasObject",
-                 "+ Kompas : KompasObject",
-                 "+ IsConnected : bool"],
+                 "+ Kompas : KompasObject {readOnly}",
+                 "+ IsConnected : bool {readOnly}"],
          methods=["+ ConnectOrStart() : void",
                   "+ Disconnect() : void",
                   "+ Dispose() : void"]),
@@ -114,14 +110,15 @@ CLASSES = [
 
 # (источник, приёмник, подпись, вид связи)
 EDGES = [
-    ("mainForm", "control", "композиция", "composition"),
-    ("mainForm", "parameters", "использует", "use"),
-    ("mainForm", "builder", "композиция", "composition"),
-    ("control", "parameters", "использует", "use"),
-    ("parameters", "validation", "использует", "use"),
-    ("builder", "parameters", "использует", "use"),
-    ("builder", "wrapper", "композиция", "composition"),
-    ("wrapper", "launcher", "композиция", "composition"),
+    ("mainForm", "control", "", "composition"),
+    ("mainForm", "parameters", "", "use"),
+    ("mainForm", "builder", "", "composition"),
+    ("control", "parameters", "", "use"),
+    ("parameters", "validation", "", "use"),
+    ("builder", "parameters", "", "use"),
+    ("builder", "wrapper", "", "association"),
+    ("wrapper", "launcher", "", "association"),
+    ("validation", "parameterEnum", "", "use"),
 ]
 
 MULTIPLICITIES = {
@@ -136,7 +133,7 @@ MULTIPLICITIES = {
 }
 
 COLUMN_ORDER = {0: ["mainForm", "control", "parameters", "validation"],
-                1: ["builder", "wrapper", "launcher"]}
+                1: ["builder", "wrapper", "launcher", "parameterEnum"]}
 
 
 def pt(v):
@@ -217,7 +214,7 @@ def layout():
 
     width = MARGIN + col_width[0] + GAP_X + col_width[1] + MARGIN
     height = max(boxes["validation"]["y"] + boxes["validation"]["h"],
-                 boxes["launcher"]["y"] + boxes["launcher"]["h"]) + MARGIN
+                 boxes["parameterEnum"]["y"] + boxes["parameterEnum"]["h"]) + MARGIN
     return boxes, width, height
 
 
@@ -324,15 +321,16 @@ def vertical_edge(draw, src, dst, kind, text, m1, m2, x, rel_fnt, mult_fnt):
     """Вертикальная связь между классами одной колонки."""
     y1 = src["y"] + src["h"]
     y2 = dst["y"]
-    if kind == "composition":
+    if kind in ("composition", "association"):
         draw.line([(pt(x), pt(y1)), (pt(x), pt(y2))], fill=COMP, width=pt(2))
-        diamond(draw, x, y1, "down")
+        if kind == "composition":
+            diamond(draw, x, y1, "down")
     else:
         dashed(draw, [(x, y1), (x, y2)], USE, 2)
         open_arrow(draw, x, y2, "down")
-    label(draw, x + 16, (y1 + y2) / 2, text, rel_fnt)
-    label(draw, x - 16, y1 + 18, m1, mult_fnt, anchor="rm")
-    label(draw, x - 16, y2 - 18, m2, mult_fnt, anchor="rm")
+    if kind in ("composition", "association"):
+        label(draw, x - 16, y1 + 18, m1, mult_fnt, anchor="rm")
+        label(draw, x - 16, y2 - 18, m2, mult_fnt, anchor="rm")
 
 
 def draw_edges(draw, boxes, gap_center):
@@ -353,17 +351,12 @@ def draw_edges(draw, boxes, gap_center):
     dashed(draw, [(mf["x"] + mf["w"], y_start), (xa, y_start),
                   (xa, y_end), (prm["x"] + prm["w"], y_end)], USE, 2)
     open_arrow(draw, prm["x"] + prm["w"], y_end, "left")
-    label_vertical(draw, xa - 22, (y_start + y_end) / 2, "использует", rel_fnt)
-    label(draw, mf["x"] + mf["w"] + 14, y_start - 18, "1", mult_fnt)
-    label(draw, prm["x"] + prm["w"] + 14, y_end - 18, "1", mult_fnt)
 
     # 3. MainForm —композиция→ SupportBuilder
     y = mf["y"] + 60
     draw.line([(pt(mf["x"] + mf["w"]), pt(y)), (pt(bld["x"]), pt(y))],
               fill=COMP, width=pt(2))
     diamond(draw, mf["x"] + mf["w"], y, "right")
-    label(draw, (mf["x"] + mf["w"] + bld["x"]) / 2, y - 18, "композиция",
-          rel_fnt, anchor="mm")
     label(draw, mf["x"] + mf["w"] + 16, y + 18, "1", mult_fnt)
     label(draw, bld["x"] - 16, y + 18, "1", mult_fnt, anchor="rm")
 
@@ -382,17 +375,22 @@ def draw_edges(draw, boxes, gap_center):
     dashed(draw, [(bld["x"], y_start), (xb, y_start),
                   (xb, y_end), (prm["x"] + prm["w"], y_end)], USE, 2)
     open_arrow(draw, prm["x"] + prm["w"], y_end, "left")
-    label_vertical(draw, xb + 22, (y_start + y_end) / 2, "использует", rel_fnt)
-    label(draw, bld["x"] - 14, y_start + 18, "1", mult_fnt, anchor="rm")
-    label(draw, prm["x"] + prm["w"] + 14, y_end + 18, "1", mult_fnt)
 
     # 7. SupportBuilder —композиция→ Kompas3DWrapper
-    vertical_edge(draw, bld, wrp, "composition", "композиция", "1", "1",
+    vertical_edge(draw, bld, wrp, "association", "композиция", "1", "1",
                   bld["x"] + 80, rel_fnt, mult_fnt)
 
     # 8. Kompas3DWrapper —композиция→ KompasLauncher
-    vertical_edge(draw, wrp, lnch, "composition", "композиция", "1", "1",
+    vertical_edge(draw, wrp, lnch, "association", "композиция", "1", "1",
                   wrp["x"] + 80, rel_fnt, mult_fnt)
+
+    enum = boxes["parameterEnum"]
+    yv = ve["y"] + ve["h"] - 32
+    ye = enum["y"] + 30
+    xroute = gap_center
+    dashed(draw, [(ve["x"] + ve["w"], yv), (xroute, yv),
+                  (xroute, ye), (enum["x"], ye)], USE, 2)
+    open_arrow(draw, enum["x"], ye, "right")
 
 
 def render(path=None):

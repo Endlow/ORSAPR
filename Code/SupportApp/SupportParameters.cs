@@ -41,13 +41,13 @@ namespace SupportApp
     public class SupportParameters
     {
         /// <summary>Минимальный отступ от торцов паза до боковых граней опоры, мм (M1).</summary>
-        public const double GrooveEndMargin = 10;
+        public static double GrooveEndMargin => 10;
 
         /// <summary>Минимальный отступ от паза до верхней и нижней граней опоры, мм (M2).</summary>
-        public const double GrooveVerticalMargin = 20;
+        public static double GrooveVerticalMargin => 20;
 
         /// <summary>Минимальная остаточная стенка за пазом, мм (M3).</summary>
-        public const double GrooveBackMargin = 10;
+        public static double GrooveBackMargin => 10;
 
         /// <summary>Длина опоры L, мм.</summary>
         public double SupportLength { get; set; } = 80;

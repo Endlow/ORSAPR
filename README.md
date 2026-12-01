@@ -25,14 +25,15 @@ Kompas6API5 строит в КОМПАС-3D 3D-модель опоры с паз
 
 - диапазоны — `SupportLengthRange`, `SupportWidthRange`, `SupportHeightRange`,
   `GrooveLengthRange`, `GrooveHeightRange`, `GrooveDepthRange`;
-- отступы — константы `GrooveEndMargin` (M₁), `GrooveVerticalMargin` (M₂),
+- отступы — статические свойства только для чтения `GrooveEndMargin` (M₁), `GrooveVerticalMargin` (M₂),
   `GrooveBackMargin` (M₃).
 
 `Validate()` возвращает `IReadOnlyList<ValidationError>`. Каждая ошибка содержит
 идентификатор параметра `ValidationError.Parameter` и готовый текст сообщения.
+`SupportParameter` — перечисление идентификаторов, а не класс и не набор значений.
 `SupportParametersControl` хранит словарь `Dictionary<SupportParameter, NumericUpDown>`
-и по идентификатору находит нужное поле: подсвечивает его и показывает текст
-ошибки в ToolTip. Строковые сравнения имён полей не используются.
+для чтения значений. Ошибки выводятся текстом в прокручиваемой области состояния:
+в сообщении указано название параметра и способы исправления; всплывающих окон нет.
 
 ## Сборка
 
@@ -51,8 +52,8 @@ Kompas6API5 строит в КОМПАС-3D 3D-модель опоры с паз
 ## Обработка ошибок
 
 Все ошибки построения (в том числе ошибки API КОМПАС-3D) представляются единым
-типом `BuildException`. `MainForm` перехватывает его и показывает одно и то же
-стандартное окно ошибки WinForms. Отдельного типа «ошибки API» нет.
+типом `BuildException`. `MainForm` перехватывает исключения и выводит сообщение
+в области состояния без всплывающего окна. Отдельного типа «ошибки API» нет.
 
 ## Структура репозитория
 

@@ -173,54 +173,31 @@ def error_dialog(draw, x, y, w, h, title, lines, title_fnt, body_fnt, btn_fnt):
     button(draw, x + w - 106, y + h - 46, 90, 30, "OK", btn_fnt)
 
 
-def parameter_rows(draw, x, y, values, label_fnt, value_fnt, error_index=None, tooltip_text=None):
-    rows = [
-        ("Длина опоры L, мм (60–150)", values[0]),
-        ("Ширина опоры W, мм (50–100)", values[1]),
-        ("Высота опоры H, мм (100–300)", values[2]),
-        ("Длина паза d, мм (20–100)", values[3]),
-        ("Высота паза h, мм (20–80)", values[4]),
-        ("Глубина паза p, мм (20–80)", values[5]),
-    ]
-    step = 40
-    for i, (label, value) in enumerate(rows):
-        ry = y + i * step
-        text(draw, x, ry, label, label_fnt, DARK)
-        numeric(draw, x + 386, ry - 3, 140, 28, value, value_fnt, error=(i == error_index))
-        if i == error_index and tooltip_text:
-            tooltip(draw, x + 386, ry - 63, 360, tooltip_text, label_fnt)
-
-
 def main_window(draw, x, y, w, h, title, title_fnt, label_fnt, small_fnt, value_fnt, btn_fnt,
                 values=("80,0", "60,0", "120,0", "40,0", "50,0", "30,0"),
-                error_index=None, tooltip_text=None, status_text=None):
+                status_lines=()):
+    # Геометрия формы и элементов соответствует MainForm и SupportParametersControl.
     window(draw, x, y, w, h, title, title_fnt)
-
-    group_box(draw, x + 18, y + 46, w - 36, 324, "Параметры опоры", label_fnt)
-
-    # Подписи областей
-    text(draw, x + 32, y + 72, "ОБЛАСТЬ ОПИСАНИЯ ПАРАМЕТРОВ И ДИАПАЗОНОВ", small_fnt, AREA)
-    draw.line((pt(x + 32), pt(y + 89), pt(x + 372), pt(y + 89)), fill=AREA, width=pt(1))
-    text(draw, x + 414, y + 72, "ОБЛАСТЬ ВВОДА ПАРАМЕТРОВ", small_fnt, AREA)
-    draw.line((pt(x + 414), pt(y + 89), pt(x + 690), pt(y + 89)), fill=AREA, width=pt(1))
-
-    parameter_rows(draw, x + 32, y + 100, values, label_fnt, value_fnt, error_index, tooltip_text)
-    checkbox(draw, x + 32, y + 344, "Сквозной паз (вырез на всю ширину W)", label_fnt, checked=False)
-
-    # Область управления
-    text(draw, x + 18, y + 384, "ОБЛАСТЬ УПРАВЛЕНИЯ", small_fnt, AREA)
-    draw.line((pt(x + 18), pt(y + 401), pt(x + 700), pt(y + 401)), fill=AREA, width=pt(1))
-
-    button(draw, x + 18, y + 412, 130, 34, "Сбросить", btn_fnt)
-    button(draw, x + 158, y + 412, 170, 34, "Показать эскиз", btn_fnt)
-    button(draw, x + 338, y + 412, 362, 34, "Построить модель", btn_fnt, primary=True)
-
-    # Область состояния
-    text(draw, x + 18, y + 462, "ОБЛАСТЬ СОСТОЯНИЯ", small_fnt, AREA)
-    draw.line((pt(x + 18), pt(y + 479), pt(x + 700), pt(y + 479)), fill=AREA, width=pt(1))
-    text(draw, x + 18, y + 486, status_text or
-         "Значения по умолчанию. Измените параметры и нажмите «Построить модель».",
-         small_fnt, GRAY)
+    group_box(draw, x + 16, y + 48, 408, 270, "Параметры опоры", label_fnt)
+    labels = ["Длина опоры L, мм (60–150)", "Ширина опоры W, мм (50–100)",
+              "Высота опоры H, мм (100–300)", "Длина паза d, мм (20–100)",
+              "Высота паза h, мм (20–80)", "Глубина паза p, мм (20–80)"]
+    for i, (label, value) in enumerate(zip(labels, values)):
+        row_y = y + 70 + i * 34
+        text(draw, x + 28, row_y, label, label_fnt)
+        numeric(draw, x + 270, row_y - 3, 95, 25, value, value_fnt)
+    checkbox(draw, x + 28, y + 278, "Сквозной паз (вырез на всю ширину W)", label_fnt)
+    button(draw, x + 16, y + 328, 90, 32, "Сбросить", btn_fnt)
+    button(draw, x + 114, y + 328, 135, 32, "Показать эскиз", btn_fnt)
+    button(draw, x + 257, y + 328, 167, 32, "Построить модель", btn_fnt, primary=True)
+    for i, line in enumerate(status_lines):
+        text(draw, x + 16, y + 371 + i * 18, line, label_fnt, (153, 105, 0))
+    # Обозначения областей вынесены за пределы окна и не имитируют элементы программы.
+    text(draw, x, y - 25, "1 — описание и диапазоны     2 — ввод параметров", small_fnt, AREA)
+    text(draw, x, y + h + 7, "3 — управление                       4 — состояние", small_fnt, AREA)
+    for number, xx, yy in [("1", x + 8, y + 82), ("2", x + 375, y + 82),
+                           ("3", x + 4, y + 335), ("4", x + 4, y + 374)]:
+        text(draw, xx, yy, number, small_fnt, AREA)
 
 
 def save(image, name):
@@ -237,77 +214,53 @@ def main():
     btn_fnt = font(FONT_REG, 12)
     title_fnt = font(FONT_REG, 13)
 
-    # 1. Главное окно
-    img, d = canvas(760, 540)
-    main_window(d, 10, 10, 740, 520, "Опора с пазом — КОМПАС-3D", title_fnt,
+    # Макеты соответствуют текущей компоновке формы; сообщения без диалогов.
+    img, d = canvas(480, 520)
+    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
                 label_fnt, small_fnt, value_fnt, btn_fnt)
     save(img, "SupportMainWindow.png")
 
-    # 2. Ошибка валидации
-    img, d = canvas(760, 540)
-    main_window(d, 10, 10, 740, 520, "Опора с пазом — КОМПАС-3D", title_fnt,
+    img, d = canvas(480, 520)
+    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
                 label_fnt, small_fnt, value_fnt, btn_fnt,
                 values=("40,0", "60,0", "120,0", "40,0", "50,0", "30,0"),
-                error_index=0,
-                tooltip_text="Значение длины опоры L = 40 мм выходит\nза допустимый диапазон [60; 150] мм.",
-                status_text="Проверьте значения параметров.")
-    error_dialog(d, 210, 255, 530, 210, "Ошибка построения",
-                 ["Проверьте параметры:",
-                  "",
-                  "Значение длины опоры L = 40 мм выходит за",
-                  "допустимый диапазон [60; 150] мм."],
-                 title_fnt, label_fnt, btn_fnt)
+                status_lines=("Проверьте параметры:",
+                              "Значение длины опоры L = 40 мм выходит",
+                              "за допустимый диапазон [60; 150] мм."))
     save(img, "SupportValidationError.png")
 
-    # 3. Ошибка построения
-    img, d = canvas(760, 540)
-    main_window(d, 10, 10, 740, 520, "Опора с пазом — КОМПАС-3D", title_fnt,
+    img, d = canvas(480, 520)
+    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
                 label_fnt, small_fnt, value_fnt, btn_fnt,
-                status_text="Запуск КОМПАС-3D и построение модели…")
-    error_dialog(d, 190, 250, 550, 220, "Ошибка построения",
-                 ["Не удалось построить модель:",
-                  "",
-                  "Не удалось сохранить файл модели по указанному пути.",
-                  "Проверьте, что папка назначения существует",
-                  "и доступна для записи."],
-                 title_fnt, label_fnt, btn_fnt)
+                status_lines=("Ошибка: Не удалось запустить КОМПАС-3D.",))
     save(img, "SupportBuildError.png")
 
-    # 4. Эскиз
-    img, d = canvas(720, 520)
-    window(d, 10, 10, 700, 500, "Эскиз с размерами опоры", title_fnt)
-    text(d, 28, 56, "ОБЛАСТЬ ЭСКИЗА С РАЗМЕРАМИ", small_fnt, AREA)
-    d.line((pt(28), pt(73), pt(692), pt(73)), fill=AREA, width=pt(1))
-
-    # геометрия: вид спереди, паз на правой грани
-    bx, by, bw, bh = 180, 92, 380, 360
-    d.rectangle((pt(bx), pt(by), pt(bx + bw), pt(by + bh)), fill=(205, 218, 237), outline=DARK, width=pt(2))
-    gx, gy, gw, gh = bx + bw - 90, by + 100, 90, 120
-    d.rectangle((pt(gx), pt(gy), pt(gx + gw), pt(gy + gh)), fill=(255, 255, 255), outline=RED, width=pt(2))
-
-    dim_fnt = font(FONT_SERIF, 12)
-    # L
-    d.line((pt(bx), pt(by + bh + 26), pt(bx + bw), pt(by + bh + 26)), fill=GRAY, width=pt(1))
-    d.line((pt(bx), pt(by + bh + 20), pt(bx), pt(by + bh + 32)), fill=GRAY, width=pt(1))
-    d.line((pt(bx + bw), pt(by + bh + 20), pt(bx + bw), pt(by + bh + 32)), fill=GRAY, width=pt(1))
-    text(d, bx + bw / 2, by + bh + 32, "L = 80", dim_fnt, DARK, anchor="ma")
-    # H
-    d.line((pt(bx - 26), pt(by), pt(bx - 26), pt(by + bh)), fill=GRAY, width=pt(1))
-    d.line((pt(bx - 32), pt(by), pt(bx - 20), pt(by)), fill=GRAY, width=pt(1))
-    d.line((pt(bx - 32), pt(by + bh), pt(bx - 20), pt(by + bh)), fill=GRAY, width=pt(1))
-    text(d, bx - 36, by + bh / 2, "H = 120", dim_fnt, DARK, anchor="rm")
-    # W
-    text(d, bx + bw + 10, by + 6, "W = 60", dim_fnt, GRAY)
-    # p (глубина)
-    d.line((pt(gx), pt(gy - 16), pt(gx + gw), pt(gy - 16)), fill=GRAY, width=pt(1))
-    text(d, gx + gw / 2, gy - 32, "p = 30", dim_fnt, DARK, anchor="ma")
-    # d (длина паза)
-    d.line((pt(gx), pt(gy + gh + 18), pt(gx + gw), pt(gy + gh + 18)), fill=GRAY, width=pt(1))
-    text(d, gx + gw / 2, gy + gh + 22, "d = 40", dim_fnt, DARK, anchor="ma")
-    # h (высота паза)
-    d.line((pt(gx + gw + 14), pt(gy), pt(gx + gw + 14), pt(gy + gh)), fill=GRAY, width=pt(1))
-    text(d, gx + gw + 20, gy + gh / 2, "h = 50", dim_fnt, RED, anchor="lm")
-    text(d, 28, 82, "M1 = 10, M2 = 20, M3 = 10", dim_fnt, GRAY)
+    # 4. Эскиз: значения и расположение линий повторяют SketchForm при значениях по умолчанию.
+    img, d = canvas(760, 610)
+    text(d, 20, 7, "ОБЛАСТЬ ЭСКИЗА С РАЗМЕРАМИ", small_fnt, AREA)
+    window(d, 20, 30, 720, 556, "Эскиз с размерами опоры", title_fnt)
+    ox, oy = 20 + 320, 30 + 36 + 480
+    bw, bh = 240, 360
+    bx, by = ox, oy - bh
+    depth, gh = 49.5, 150
+    gx, gy = bx + bw - depth, by + (bh - gh) / 2
+    d.rectangle((pt(bx),pt(by),pt(bx+bw),pt(oy)), fill=(176,196,222), outline=DARK, width=pt(2))
+    d.rectangle((pt(gx),pt(gy),pt(bx+bw),pt(gy+gh)), fill=(255,255,255))
+    d.line((pt(gx),pt(gy),pt(bx+bw),pt(gy)),fill=RED,width=pt(2))
+    d.line((pt(bx+bw),pt(gy),pt(bx+bw),pt(gy+gh)),fill=RED,width=pt(2))
+    d.line((pt(gx),pt(gy+gh),pt(bx+bw),pt(gy+gh)),fill=RED,width=pt(2))
+    dim = font(FONT_SERIF, 11)
+    text(d, 60, 86, "M1 = 10, M2 = 20, M3 = 10", dim, GRAY)
+    d.line((pt(ox),pt(oy+28),pt(ox+bw),pt(oy+28)),fill=GRAY,width=pt(1))
+    text(d, ox+bw/2, oy+6, "L = 80", dim, DARK, anchor="ma")
+    d.line((pt(ox-30),pt(by),pt(ox-30),pt(oy)),fill=GRAY,width=pt(1))
+    text(d, ox-30, by+bh/2-8, "H = 120", dim, DARK, anchor="ma")
+    d.line((pt(ox),pt(by-22),pt(gx),pt(by-22)),fill=GRAY,width=pt(1))
+    text(d, (ox+gx)/2, by-44, "p = 30", dim, DARK, anchor="ma")
+    text(d, bx+bw+10, by+8, "W = 60", dim, GRAY)
+    d.line((pt(gx),pt(gy-12),pt(gx),pt(gy+gh+12)),fill=GRAY,width=pt(1))
+    text(d, gx, gy+gh/2-8, "d = 40", dim, DARK, anchor="ma")
+    text(d, bx+bw+8, gy+gh/2-8, "h = 50", dim, RED)
     save(img, "SupportSketchWindow.png")
 
 

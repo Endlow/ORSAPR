@@ -7,25 +7,19 @@ namespace SupportApp
 {
     /// <summary>
     /// Пользовательский контрол ввода параметров опоры. Хранит коллекцию
-    /// полей ввода, привязанных к <see cref="SupportParameter"/>, и умеет
-    /// подсвечивать поле с ошибкой по идентификатору параметра.
+    /// полей ввода, привязанных к <see cref="SupportParameter"/>.
     /// </summary>
     public class SupportParametersControl : UserControl
     {
         private readonly Dictionary<SupportParameter, NumericUpDown> _fields =
             new Dictionary<SupportParameter, NumericUpDown>();
 
-        private readonly ToolTip _toolTip = new ToolTip();
         private readonly CheckBox _throughSlot = new CheckBox();
 
         public event EventHandler ParametersChanged;
 
         public SupportParametersControl()
         {
-            _toolTip.IsBalloon = true;
-            _toolTip.ToolTipIcon = ToolTipIcon.Warning;
-            _toolTip.ToolTipTitle = "Ошибка валидации";
-
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -34,7 +28,7 @@ namespace SupportApp
                 AutoSize = true,
                 Padding = new Padding(8, 2, 8, 2)
             };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             for (int i = 0; i < 7; i++)
             {
@@ -60,11 +54,6 @@ namespace SupportApp
             _throughSlot.CheckedChanged += (sender, e) =>
             {
                 _fields[SupportParameter.GrooveDepth].Enabled = !_throughSlot.Checked;
-                if (_throughSlot.Checked)
-                {
-                    ClearError(SupportParameter.GrooveDepth);
-                }
-
                 ParametersChanged?.Invoke(this, EventArgs.Empty);
             };
 
@@ -86,7 +75,7 @@ namespace SupportApp
 
             var field = new NumericUpDown
             {
-                Width = 120,
+                Width = 95,
                 DecimalPlaces = 1,
                 Minimum = -10000,
                 Maximum = 10000,
@@ -96,7 +85,6 @@ namespace SupportApp
 
             field.ValueChanged += (sender, e) =>
             {
-                ClearError(parameter);
                 ParametersChanged?.Invoke(this, EventArgs.Empty);
             };
 
@@ -142,60 +130,5 @@ namespace SupportApp
             SetParameters(SupportParameters.Default());
         }
 
-        public void ClearErrors()
-        {
-            foreach (SupportParameter parameter in _fields.Keys)
-            {
-                ClearError(parameter);
-            }
-        }
-
-        /// <summary>
-        /// Подсвечивает поле, соответствующее параметру, и показывает
-        /// текст ошибки в подсказке при наведении.
-        /// </summary>
-        public void SetError(SupportParameter parameter, string message)
-        {
-            NumericUpDown field;
-            if (!_fields.TryGetValue(parameter, out field))
-            {
-                return;
-            }
-
-            field.BackColor = Color.MistyRose;
-            _toolTip.SetToolTip(field, message);
-        }
-
-        /// <summary>Разносит список ошибок валидации по полям контрола.</summary>
-        public void ApplyErrors(IReadOnlyList<ValidationError> errors)
-        {
-            if (errors == null)
-            {
-                throw new ArgumentNullException(nameof(errors));
-            }
-
-            foreach (ValidationError error in errors)
-            {
-                SetError(error.Parameter, error.Message);
-            }
-        }
-
-        private void ClearError(SupportParameter parameter)
-        {
-            NumericUpDown field;
-            if (!_fields.TryGetValue(parameter, out field))
-            {
-                return;
-            }
-
-            field.BackColor = SystemColors.Window;
-            _toolTip.SetToolTip(field, string.Empty);
-        }
-
-        protected override void OnHandleDestroyed(EventArgs e)
-        {
-            _toolTip.Dispose();
-            base.OnHandleDestroyed(e);
-        }
     }
 }

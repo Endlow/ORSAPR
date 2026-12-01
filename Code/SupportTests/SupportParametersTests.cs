@@ -271,6 +271,36 @@ namespace SupportTests
         }
 
         [Fact]
+        public void Validate_ReportsMultipleErrorsWithTheirParameterIdentifiers()
+        {
+            var parameters = new SupportParameters
+            {
+                SupportLength = 40,
+                SupportWidth = 40,
+                SupportHeight = 120
+            };
+
+            var errors = parameters.Validate();
+
+            Assert.Equal(2, errors.Count);
+            Assert.Contains(errors, e => e.Parameter == SupportParameter.SupportLength &&
+                e.Message.Contains("длины опоры L"));
+            Assert.Contains(errors, e => e.Parameter == SupportParameter.SupportWidth &&
+                e.Message.Contains("ширины опоры W"));
+        }
+
+        [Fact]
+        public void Validate_DependencyErrorIdentifiesGrooveAndExplainsBothCorrections()
+        {
+            var parameters = new SupportParameters { SupportLength = 80, GrooveLength = 70 };
+
+            var error = Assert.Single(parameters.Validate());
+
+            Assert.Equal(SupportParameter.GrooveLength, error.Parameter);
+            Assert.Contains("Уменьшите d или увеличьте L", error.Message);
+        }
+
+        [Fact]
         public void Validate_DoesNotDuplicateDependencyError_WhenBothParametersAreInvalid()
         {
             var parameters = new SupportParameters

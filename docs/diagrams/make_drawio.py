@@ -46,6 +46,9 @@ def main():
             style = ("edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;"
                      "startArrow=diamondThin;startFill=1;endArrow=none;endFill=0;"
                      "strokeColor=#1F4E79;strokeWidth=2;fontColor=#505050;fontSize=13;")
+        elif kind == "association":
+            style = ("edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;"
+                     "startArrow=none;endArrow=none;strokeColor=#1F4E79;strokeWidth=2;")
         else:
             style = ("edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;"
                      "startArrow=none;endArrow=open;endFill=0;"
@@ -55,6 +58,13 @@ def main():
             f'edge="1" parent="1" source="{source}" target="{target}">\n'
             f'          <mxGeometry relative="1" as="geometry"/>\n'
             f'        </mxCell>')
+        if kind in ("composition", "association"):
+            for end, pos in (("source", -0.85), ("target", 0.85)):
+                cells.append(
+                    f'        <mxCell id="edge{i}-{end}" value="1" '
+                    f'style="edgeLabel;html=1;align=center;verticalAlign=middle;" '
+                    f'vertex="1" connectable="0" parent="edge{i}">'
+                    f'<mxGeometry x="{pos}" relative="1" as="geometry"/></mxCell>')
 
     body = "\n".join(cells)
     xml = f'''<mxfile host="app.diagrams.net" agent="SupportClassDiagram generator" version="24.0.0">
