@@ -178,25 +178,25 @@ def main_window(draw, x, y, w, h, title, title_fnt, label_fnt, small_fnt, value_
                 status_lines=()):
     # Геометрия формы и элементов соответствует MainForm и SupportParametersControl.
     window(draw, x, y, w, h, title, title_fnt)
-    group_box(draw, x + 16, y + 48, 408, 270, "Параметры опоры", label_fnt)
+    group_box(draw, x + 16, y + 48, 358, 255, "Параметры опоры", label_fnt)
     labels = ["Длина опоры L, мм (60–150)", "Ширина опоры W, мм (50–100)",
               "Высота опоры H, мм (100–300)", "Длина паза d, мм (20–100)",
               "Высота паза h, мм (20–80)", "Глубина паза p, мм (20–80)"]
     for i, (label, value) in enumerate(zip(labels, values)):
         row_y = y + 70 + i * 34
         text(draw, x + 28, row_y, label, label_fnt)
-        numeric(draw, x + 270, row_y - 3, 95, 25, value, value_fnt)
-    checkbox(draw, x + 28, y + 278, "Сквозной паз (вырез на всю ширину W)", label_fnt)
-    button(draw, x + 16, y + 328, 90, 32, "Сбросить", btn_fnt)
-    button(draw, x + 114, y + 328, 135, 32, "Показать эскиз", btn_fnt)
-    button(draw, x + 257, y + 328, 167, 32, "Построить модель", btn_fnt, primary=True)
+        numeric(draw, x + 276, row_y - 3, 80, 25, value, value_fnt)
+    checkbox(draw, x + 28, y + 265, "Сквозной паз (вырез на всю ширину W)", label_fnt)
+    button(draw, x + 16, y + 313, 78, 32, "Сбросить", btn_fnt)
+    button(draw, x + 100, y + 313, 123, 32, "Показать эскиз", btn_fnt)
+    button(draw, x + 229, y + 313, 145, 32, "Построить модель", btn_fnt, primary=True)
     for i, line in enumerate(status_lines):
-        text(draw, x + 16, y + 371 + i * 18, line, label_fnt, (153, 105, 0))
+        text(draw, x + 16, y + 356 + i * 18, line, label_fnt, (153, 105, 0))
     # Обозначения областей вынесены за пределы окна и не имитируют элементы программы.
     text(draw, x, y - 25, "1 — описание и диапазоны     2 — ввод параметров", small_fnt, AREA)
     text(draw, x, y + h + 7, "3 — управление                       4 — состояние", small_fnt, AREA)
-    for number, xx, yy in [("1", x + 8, y + 82), ("2", x + 375, y + 82),
-                           ("3", x + 4, y + 335), ("4", x + 4, y + 374)]:
+    for number, xx, yy in [("1", x + 8, y + 82), ("2", x + 360, y + 82),
+                           ("3", x + 4, y + 320), ("4", x + 4, y + 360)]:
         text(draw, xx, yy, number, small_fnt, AREA)
 
 
@@ -215,13 +215,10 @@ def main():
     title_fnt = font(FONT_REG, 13)
 
     # Макеты соответствуют текущей компоновке формы; сообщения без диалогов.
-    img, d = canvas(480, 520)
-    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
-                label_fnt, small_fnt, value_fnt, btn_fnt)
-    save(img, "SupportMainWindow.png")
-
-    img, d = canvas(480, 520)
-    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
+    # SupportMainWindow.png — размеченный реальный снимок, предоставленный пользователем.
+    # Не перезаписываем его схематичным рендером.
+    img, d = canvas(430, 500)
+    main_window(d, 20, 35, 390, 436, "Опора с пазом — КОМПАС-3D", title_fnt,
                 label_fnt, small_fnt, value_fnt, btn_fnt,
                 values=("40,0", "60,0", "120,0", "40,0", "50,0", "30,0"),
                 status_lines=("Проверьте параметры:",
@@ -229,38 +226,53 @@ def main():
                               "за допустимый диапазон [60; 150] мм."))
     save(img, "SupportValidationError.png")
 
-    img, d = canvas(480, 520)
-    main_window(d, 20, 35, 440, 451, "Опора с пазом — КОМПАС-3D", title_fnt,
+    img, d = canvas(430, 500)
+    main_window(d, 20, 35, 390, 436, "Опора с пазом — КОМПАС-3D", title_fnt,
                 label_fnt, small_fnt, value_fnt, btn_fnt,
                 status_lines=("Ошибка: Не удалось запустить КОМПАС-3D.",))
     save(img, "SupportBuildError.png")
 
-    # 4. Эскиз: значения и расположение линий повторяют SketchForm при значениях по умолчанию.
-    img, d = canvas(760, 610)
-    text(d, 20, 7, "ОБЛАСТЬ ЭСКИЗА С РАЗМЕРАМИ", small_fnt, AREA)
-    window(d, 20, 30, 720, 556, "Эскиз с размерами опоры", title_fnt)
-    ox, oy = 20 + 320, 30 + 36 + 480
-    bw, bh = 240, 360
-    bx, by = ox, oy - bh
-    depth, gh = 49.5, 150
-    gx, gy = bx + bw - depth, by + (bh - gh) / 2
-    d.rectangle((pt(bx),pt(by),pt(bx+bw),pt(oy)), fill=(176,196,222), outline=DARK, width=pt(2))
-    d.rectangle((pt(gx),pt(gy),pt(bx+bw),pt(gy+gh)), fill=(255,255,255))
-    d.line((pt(gx),pt(gy),pt(bx+bw),pt(gy)),fill=RED,width=pt(2))
-    d.line((pt(bx+bw),pt(gy),pt(bx+bw),pt(gy+gh)),fill=RED,width=pt(2))
-    d.line((pt(gx),pt(gy+gh),pt(bx+bw),pt(gy+gh)),fill=RED,width=pt(2))
-    dim = font(FONT_SERIF, 11)
-    text(d, 60, 86, "M1 = 10, M2 = 20, M3 = 10", dim, GRAY)
-    d.line((pt(ox),pt(oy+28),pt(ox+bw),pt(oy+28)),fill=GRAY,width=pt(1))
-    text(d, ox+bw/2, oy+6, "L = 80", dim, DARK, anchor="ma")
-    d.line((pt(ox-30),pt(by),pt(ox-30),pt(oy)),fill=GRAY,width=pt(1))
-    text(d, ox-30, by+bh/2-8, "H = 120", dim, DARK, anchor="ma")
-    d.line((pt(ox),pt(by-22),pt(gx),pt(by-22)),fill=GRAY,width=pt(1))
-    text(d, (ox+gx)/2, by-44, "p = 30", dim, DARK, anchor="ma")
-    text(d, bx+bw+10, by+8, "W = 60", dim, GRAY)
-    d.line((pt(gx),pt(gy-12),pt(gx),pt(gy+gh+12)),fill=GRAY,width=pt(1))
-    text(d, gx, gy+gh/2-8, "d = 40", dim, DARK, anchor="ma")
-    text(d, bx+bw+8, gy+gh/2-8, "h = 50", dim, RED)
+    # 4. Два вида детали и размерные линии, как в SketchForm.
+    img, d = canvas(680, 420)
+    text(d, 20, 5, "ОБЛАСТЬ ЭСКИЗА С РАЗМЕРАМИ", small_fnt, AREA)
+    window(d, 20, 30, 640, 361, "Эскиз с размерами опоры", title_fnt)
+    d.rectangle((pt(21), pt(67), pt(659), pt(390)), fill=(255, 255, 255))
+    text(d, 40, 80, "Вид спереди", label_fnt, DARK)
+    text(d, 360, 80, "Вид сверху", label_fnt, DARK)
+
+    def line(x1,y1,x2,y2):
+        d.line((pt(x1),pt(y1),pt(x2),pt(y2)),fill=GRAY,width=pt(1))
+    def arrow(x,y,dx,dy):
+        d.polygon([(pt(x),pt(y)), (pt(x+dx*7-dy*3),pt(y+dy*7+dx*3)),
+                   (pt(x+dx*7+dy*3),pt(y+dy*7-dx*3))],fill=GRAY)
+    def horizontal(x1,x2,edge,y,value):
+        line(x1,edge,x1,y);line(x2,edge,x2,y);line(x1,y,x2,y)
+        arrow(x1,y,1,0);arrow(x2,y,-1,0)
+        text(d,(x1+x2)/2,y-17,value,label_fnt,DARK,anchor="ma")
+    def vertical(y1,y2,edge,x,value):
+        line(edge,y1,x,y1);line(edge,y2,x,y2);line(x,y1,x,y2)
+        arrow(x,y1,0,1);arrow(x,y2,0,-1)
+        # Белая подложка и подпись по центру, как у реальной формы.
+        width=d.textlength(value,font=label_fnt)/S
+        d.rectangle((pt(x-width/2),pt((y1+y2)/2-8),pt(x+width/2),pt((y1+y2)/2+9)),fill=(255,255,255))
+        text(d,x,(y1+y2)/2,value,label_fnt,DARK,anchor="mm")
+    # Геометрия по умолчанию: L=80, H=120, W=60, d=40, h=50, p=30.
+    fx,fy,fw,fh=123,121,130,195
+    sx,sy,sw,sh=fx+32.5,fy+56.875,65,81.25
+    d.rectangle((pt(fx),pt(fy),pt(fx+fw),pt(fy+fh)),outline=DARK,width=pt(2))
+    d.rectangle((pt(sx),pt(sy),pt(sx+sw),pt(sy+sh)),outline=DARK,width=pt(2))
+    horizontal(fx,fx+fw,fy+fh,fy+fh+30,"L = 80")
+    vertical(fy,fy+fh,fx,fx-30,"H = 120")
+    horizontal(sx,sx+sw,sy,sy-20,"d = 40")
+    vertical(sy,sy+sh,sx+sw,sx+sw+20,"h = 50")
+    tx,ty,tw,th=398,136,220,165
+    tslotx=tx+55
+    d.rectangle((pt(tx),pt(ty),pt(tx+tw),pt(ty+th)),outline=DARK,width=pt(2))
+    d.rectangle((pt(tslotx),pt(ty),pt(tslotx+110),pt(ty+82.5)),outline=DARK,width=pt(2))
+    horizontal(tx,tx+tw,ty+th,ty+th+30,"L = 80")
+    vertical(ty,ty+th,tx,tx-30,"W = 60")
+    vertical(ty,ty+82.5,tslotx+110,tslotx+130,"p = 30")
+    text(d,40,363,"Размеры в мм. Схематическое изображение.",small_fnt,GRAY)
     save(img, "SupportSketchWindow.png")
 
 

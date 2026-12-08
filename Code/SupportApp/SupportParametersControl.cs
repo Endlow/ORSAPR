@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace SupportApp
@@ -9,88 +8,36 @@ namespace SupportApp
     /// Пользовательский контрол ввода параметров опоры. Хранит коллекцию
     /// полей ввода, привязанных к <see cref="SupportParameter"/>.
     /// </summary>
-    public class SupportParametersControl : UserControl
+    public partial class SupportParametersControl : UserControl
     {
         private readonly Dictionary<SupportParameter, NumericUpDown> _fields =
             new Dictionary<SupportParameter, NumericUpDown>();
 
-        private readonly CheckBox _throughSlot = new CheckBox();
-
         public event EventHandler ParametersChanged;
+
+        /// <summary>Вызывается после выхода из числового поля.</summary>
+        public event EventHandler ParameterEditCompleted;
 
         public SupportParametersControl()
         {
-            var layout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 2,
-                RowCount = 7,
-                AutoSize = true,
-                Padding = new Padding(8, 2, 8, 2)
-            };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            for (int i = 0; i < 7; i++)
-            {
-                layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            }
-
-            AddParameter(layout, SupportParameter.SupportLength,
-                "Длина опоры L, мм (60–150)", 0);
-            AddParameter(layout, SupportParameter.SupportWidth,
-                "Ширина опоры W, мм (50–100)", 1);
-            AddParameter(layout, SupportParameter.SupportHeight,
-                "Высота опоры H, мм (100–300)", 2);
-            AddParameter(layout, SupportParameter.GrooveLength,
-                "Длина паза d, мм (20–100)", 3);
-            AddParameter(layout, SupportParameter.GrooveHeight,
-                "Высота паза h, мм (20–80)", 4);
-            AddParameter(layout, SupportParameter.GrooveDepth,
-                "Глубина паза p, мм (20–80)", 5);
-
-            _throughSlot.Text = "Сквозной паз (вырез на всю ширину W)";
-            _throughSlot.AutoSize = true;
-            _throughSlot.Margin = new Padding(2, 8, 2, 2);
-            _throughSlot.CheckedChanged += (sender, e) =>
-            {
-                _fields[SupportParameter.GrooveDepth].Enabled = !_throughSlot.Checked;
-                ParametersChanged?.Invoke(this, EventArgs.Empty);
-            };
-
-            layout.Controls.Add(_throughSlot, 0, 6);
-            layout.SetColumnSpan(_throughSlot, 2);
-            Controls.Add(layout);
+            InitializeComponent();
+            _fields.Add(SupportParameter.SupportLength, supportLengthInput);
+            _fields.Add(SupportParameter.SupportWidth, supportWidthInput);
+            _fields.Add(SupportParameter.SupportHeight, supportHeightInput);
+            _fields.Add(SupportParameter.GrooveLength, grooveLengthInput);
+            _fields.Add(SupportParameter.GrooveHeight, grooveHeightInput);
+            _fields.Add(SupportParameter.GrooveDepth, grooveDepthInput);
         }
 
-        private void AddParameter(TableLayoutPanel layout, SupportParameter parameter,
-            string labelText, int row)
+        private void OnThroughSlotChanged(object sender, EventArgs e)
         {
-            var label = new Label
-            {
-                Text = labelText,
-                AutoSize = true,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(2, 10, 2, 2)
-            };
+            grooveDepthInput.Enabled = !_throughSlot.Checked;
+            ParametersChanged?.Invoke(this, EventArgs.Empty);
+        }
 
-            var field = new NumericUpDown
-            {
-                Width = 95,
-                DecimalPlaces = 1,
-                Minimum = -10000,
-                Maximum = 10000,
-                Anchor = AnchorStyles.Left,
-                Margin = new Padding(2, 6, 2, 2)
-            };
-
-            field.ValueChanged += (sender, e) =>
-            {
-                ParametersChanged?.Invoke(this, EventArgs.Empty);
-            };
-
-            _fields.Add(parameter, field);
-            layout.Controls.Add(label, 0, row);
-            layout.Controls.Add(field, 1, row);
+        private void OnParameterValidated(object sender, EventArgs e)
+        {
+            ParameterEditCompleted?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>Читает значения из полей ввода и формирует модель параметров.</summary>

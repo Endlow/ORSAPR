@@ -1,105 +1,102 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace SupportApp
 {
-    public class SketchForm : Form
+    /// <summary>Два схематических вида опоры с размерными линиями.</summary>
+    public partial class SketchForm : Form
     {
         private readonly SupportParameters _parameters;
+
+        // Конструктор без параметров позволяет открыть форму в конструкторе VS.
+        public SketchForm() : this(SupportParameters.Default())
+        {
+        }
 
         public SketchForm(SupportParameters parameters)
         {
             _parameters = parameters ?? throw new ArgumentNullException(nameof(parameters));
-
-            Text = "Эскиз с размерами опоры";
-            ClientSize = new Size(720, 520);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            StartPosition = FormStartPosition.CenterParent;
-            Paint += OnPaint;
+            InitializeComponent();
+            sketchPlaceholder.Visible = false;
         }
 
         private void OnPaint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-
-            double length = _parameters.SupportLength;
-            double width = _parameters.SupportWidth;
-            double height = _parameters.SupportHeight;
-            double grooveLength = _parameters.GrooveLength;
-            double grooveHeight = _parameters.GrooveHeight;
-            double grooveDepth = _parameters.GrooveDepth;
-
-            float scale = Math.Min(380f / (float)height, 240f / (float)length);
-            float ox = 320;
-            float oy = 480;
-
-            using (var bodyPen = new Pen(Color.Black, 2))
-            using (var groovePen = new Pen(Color.DarkRed, 2))
-            using (var dimPen = new Pen(Color.DimGray, 1))
-            using (var font = new Font("Times New Roman", 11))
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Color.White);
+            using (var body = new Pen(Color.Black, 1.5f))
+            using (var dimension = new Pen(Color.DimGray, 1f))
+            using (var font = new Font("Segoe UI", 9f))
+            using (var title = new Font("Segoe UI", 10f, FontStyle.Bold))
             {
-                float bodyWidth = (float)(length * scale);
-                float bodyHeight = (float)(height * scale);
-                float depth = _parameters.ThroughSlot
-                    ? bodyWidth
-                    : (float)(grooveDepth * scale) * 0.55f;
-                float grooveH = (float)(grooveHeight * scale);
+                // Схематические виды масштабируются независимо и центрируются.
+                float panelWidth = sketchPanel.ClientSize.Width / 2f;
+                g.DrawString("Вид спереди", title, Brushes.Black, 20, 15);
+                g.DrawString("Вид сверху", title, Brushes.Black, panelWidth + 20, 15);
+                float l = (float)_parameters.SupportLength;
+                float h = (float)_parameters.SupportHeight;
+                float w = (float)_parameters.SupportWidth;
+                float d = (float)_parameters.GrooveLength;
+                float gh = (float)_parameters.GrooveHeight;
+                float p = _parameters.ThroughSlot ? w : (float)_parameters.GrooveDepth;
 
-                float bx = ox;
-                float by = oy - bodyHeight;
+                float drawingHeight = sketchPanel.ClientSize.Height - 130f;
+                float scaleFront = Math.Min((panelWidth - 100f) / l, drawingHeight / h);
+                float fw = l * scaleFront, fh = h * scaleFront;
+                float fx = (panelWidth - fw) / 2f + 8f;
+                float fy = 55f + (drawingHeight - fh) / 2f;
+                g.DrawRectangle(body, fx, fy, fw, fh);
+                float slotX = fx + (l - d) * scaleFront / 2f;
+                float slotY = fy + (h - gh) * scaleFront / 2f;
+                g.DrawRectangle(body, slotX, slotY, d * scaleFront, gh * scaleFront);
+                Horizontal(g, dimension, font, fx, fx + fw, fy + fh, fy + fh + 30, "L = " + l.ToString("0.#"));
+                Vertical(g, dimension, font, fy, fy + fh, fx, fx - 30, "H = " + h.ToString("0.#"));
+                Horizontal(g, dimension, font, slotX, slotX + d * scaleFront, slotY, slotY - 20, "d = " + d.ToString("0.#"));
+                Vertical(g, dimension, font, slotY, slotY + gh * scaleFront, slotX + d * scaleFront, slotX + d * scaleFront + 20, "h = " + gh.ToString("0.#"));
 
-                g.FillRectangle(Brushes.LightSteelBlue, bx, by, bodyWidth, bodyHeight);
-                g.DrawRectangle(bodyPen, bx, by, bodyWidth, bodyHeight);
-
-                float gx = bx + bodyWidth - depth;
-                float gy = by + (bodyHeight - grooveH) / 2;
-                g.FillRectangle(Brushes.White, gx, gy, depth, grooveH);
-                g.DrawLine(groovePen, gx, gy, gx + depth, gy);
-                g.DrawLine(groovePen, gx + depth, gy, gx + depth, gy + grooveH);
-                g.DrawLine(groovePen, gx + depth, gy + grooveH, gx, gy + grooveH);
-
-                DrawDimension(g, dimPen, font, ox, oy + 28, ox + bodyWidth, oy + 28,
-                    "L = " + length.ToString("0.#"));
-                DrawDimension(g, dimPen, font, ox - 30, by, ox - 30, oy,
-                    "H = " + height.ToString("0.#"));
-
-                if (_parameters.ThroughSlot)
-                {
-                    g.DrawString("паз сквозной (глубина = W = " +
-                        width.ToString("0.#") + " мм)",
-                        font, Brushes.DarkRed, 40, 48);
-                }
-                else
-                {
-                    DrawDimension(g, dimPen, font, ox, by - 22, gx, by - 22,
-                        "p = " + grooveDepth.ToString("0.#"));
-                    g.DrawString("W = " + width.ToString("0.#"),
-                        font, Brushes.DimGray, ox + bodyWidth + 10, by + 8);
-                }
-
-                DrawDimension(g, dimPen, font, gx, gy - 12, gx, gy + grooveH + 12,
-                    "d = " + grooveLength.ToString("0.#"));
-                g.DrawString("h = " + grooveHeight.ToString("0.#"),
-                    font, Brushes.DarkRed, gx + depth + 8, gy + grooveH / 2 - 8);
-                g.DrawString("M1 = " + SupportParameters.GrooveEndMargin.ToString("0.#") +
-                    ", M2 = " + SupportParameters.GrooveVerticalMargin.ToString("0.#") +
-                    ", M3 = " + SupportParameters.GrooveBackMargin.ToString("0.#"),
-                    font, Brushes.DimGray, 40, 20);
+                float scaleTop = Math.Min((panelWidth - 100f) / l, drawingHeight / w);
+                float tw = l * scaleTop, th = w * scaleTop;
+                float tx = panelWidth + (panelWidth - tw) / 2f + 8f;
+                float ty = 55f + (drawingHeight - th) / 2f;
+                g.DrawRectangle(body, tx, ty, tw, th);
+                float topSlotX = tx + (l - d) * scaleTop / 2f;
+                g.DrawRectangle(body, topSlotX, ty, d * scaleTop, p * scaleTop);
+                Horizontal(g, dimension, font, tx, tx + tw, ty + th, ty + th + 30, "L = " + l.ToString("0.#"));
+                Vertical(g, dimension, font, ty, ty + th, tx, tx - 30, "W = " + w.ToString("0.#"));
+                Vertical(g, dimension, font, ty, ty + p * scaleTop, topSlotX + d * scaleTop,
+                    topSlotX + d * scaleTop + 20, _parameters.ThroughSlot ? "p = W" : "p = " + p.ToString("0.#"));
+                g.DrawString("Размеры в мм. Схематическое изображение.", font, Brushes.DimGray, 20, sketchPanel.ClientSize.Height - 28);
             }
         }
 
-        private static void DrawDimension(Graphics g, Pen pen, Font font,
-            float x1, float y1, float x2, float y2, string text)
+        private static void Horizontal(Graphics g, Pen pen, Font font, float x1, float x2, float edgeY, float y, string text)
         {
-            g.DrawLine(pen, x1, y1, x2, y2);
-            float mx = (x1 + x2) / 2;
-            float my = (y1 + y2) / 2;
-            g.DrawString(text, font, Brushes.Black,
-                mx - g.MeasureString(text, font).Width / 2,
-                Math.Abs(y2 - y1) > Math.Abs(x2 - x1) ? my - 8 : y1 + (y2 > y1 ? 4 : -22));
+            g.DrawLine(pen, x1, edgeY, x1, y); g.DrawLine(pen, x2, edgeY, x2, y);
+            g.DrawLine(pen, x1, y, x2, y);
+            Arrow(g, pen, x1, y, 1, 0); Arrow(g, pen, x2, y, -1, 0);
+            SizeF size = g.MeasureString(text, font);
+            g.DrawString(text, font, Brushes.Black, (x1 + x2 - size.Width) / 2, y - size.Height - 1);
+        }
+
+        private static void Vertical(Graphics g, Pen pen, Font font, float y1, float y2, float edgeX, float x, string text)
+        {
+            g.DrawLine(pen, edgeX, y1, x, y1); g.DrawLine(pen, edgeX, y2, x, y2);
+            g.DrawLine(pen, x, y1, x, y2);
+            Arrow(g, pen, x, y1, 0, 1); Arrow(g, pen, x, y2, 0, -1);
+            SizeF size = g.MeasureString(text, font);
+            g.FillRectangle(Brushes.White, x - size.Width / 2, (y1 + y2 - size.Height) / 2, size.Width, size.Height);
+            g.DrawString(text, font, Brushes.Black, x - size.Width / 2, (y1 + y2 - size.Height) / 2);
+        }
+
+        private static void Arrow(Graphics g, Pen pen, float x, float y, float dx, float dy)
+        {
+            const float length = 7, halfWidth = 3;
+            PointF[] points = { new PointF(x, y), new PointF(x + dx * length - dy * halfWidth, y + dy * length + dx * halfWidth),
+                new PointF(x + dx * length + dy * halfWidth, y + dy * length - dx * halfWidth) };
+            g.FillPolygon(Brushes.DimGray, points);
         }
     }
 }

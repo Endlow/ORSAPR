@@ -30,4 +30,14 @@
     </COMReference>
   </ItemGroup>
 
+  <!-- Явная привязка файлов разметки для конструктора форм Visual Studio. -->
+  <ItemGroup>
+    <Compile Update="MainForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="MainForm.Designer.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Update="SupportParametersControl.cs"><SubType>UserControl</SubType></Compile>
+    <Compile Update="SupportParametersControl.Designer.cs"><DependentUpon>SupportParametersControl.cs</DependentUpon></Compile>
+    <Compile Update="SketchForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="SketchForm.Designer.cs"><DependentUpon>SketchForm.cs</DependentUpon></Compile>
+  </ItemGroup>
+
 </Project>

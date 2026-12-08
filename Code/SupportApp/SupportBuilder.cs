@@ -10,20 +10,16 @@ namespace SupportApp
     {
         private readonly Kompas3DWrapper _wrapper;
 
-        public SupportBuilder() : this(new Kompas3DWrapper())
+        public SupportBuilder()
         {
-        }
-
-        public SupportBuilder(Kompas3DWrapper wrapper)
-        {
-            _wrapper = wrapper ?? throw new ArgumentNullException(nameof(wrapper));
+            _wrapper = new Kompas3DWrapper();
         }
 
         /// <summary>
         /// Полностью строит модель и сохраняет её по указанному пути.
-        /// Возвращает путь к сохранённому файлу.
+        /// Вызывающий код должен предварительно проверить размеры через Validate().
         /// </summary>
-        public string Build(SupportParameters parameters, string filePath)
+        public void Build(SupportParameters parameters, string filePath)
         {
             if (parameters == null)
             {
@@ -44,8 +40,6 @@ namespace SupportApp
 
             _wrapper.SetIsoView();
             SaveModel(filePath);
-
-            return filePath;
         }
 
         /// <summary>Строит основание опоры — прямоугольную стойку L × W × H.</summary>
@@ -83,7 +77,7 @@ namespace SupportApp
             _wrapper.CutExtrude(sketch.Sketch, depth);
         }
 
-        public void SaveModel(string filePath)
+        private void SaveModel(string filePath)
         {
             _wrapper.SaveAs(filePath);
         }

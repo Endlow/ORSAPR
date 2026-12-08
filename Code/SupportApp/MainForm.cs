@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -11,102 +10,46 @@ namespace SupportApp
     /// Главное окно приложения. Отвечает за компоновку, валидацию
     /// и вызов строителя модели; геометрию строит <see cref="SupportBuilder"/>.
     /// </summary>
-    public class MainForm : Form
+    public partial class MainForm : Form
     {
-        private readonly SupportParametersControl _parametersControl =
-            new SupportParametersControl();
-
         private readonly SupportBuilder _builder = new SupportBuilder();
-        private readonly Label _statusLabel = new Label();
-        private bool _showingValidationErrors;
 
         public MainForm()
         {
-            Text = "Опора с пазом — КОМПАС-3D";
-            ClientSize = new Size(440, 415);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
-            StartPosition = FormStartPosition.CenterScreen;
-            Font = new Font("Segoe UI", 10f);
-
-            var parametersGroup = new GroupBox
-            {
-                Text = "Параметры опоры",
-                Location = new Point(16, 12),
-                Size = new Size(408, 270)
-            };
-            _parametersControl.Dock = DockStyle.Fill;
-            parametersGroup.Controls.Add(_parametersControl);
-
-            var resetButton = new Button
-            {
-                Text = "Сбросить",
-                Location = new Point(16, 292),
-                Size = new Size(90, 32)
-            };
-            resetButton.Click += (sender, e) => ResetParameters();
-
-            var sketchButton = new Button
-            {
-                Text = "Показать эскиз",
-                Location = new Point(114, 292),
-                Size = new Size(135, 32)
-            };
-            sketchButton.Click += (sender, e) => ShowSketch();
-
-            var buildButton = new Button
-            {
-                Text = "Построить модель",
-                Location = new Point(257, 292),
-                Size = new Size(167, 32),
-                BackColor = Color.FromArgb(0, 120, 215),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            buildButton.Click += OnBuildModelClick;
-
-            // Область прокручивается, если ошибок несколько или сообщение длинное.
-            var statusPanel = new Panel
-            {
-                Location = new Point(16, 334),
-                Size = new Size(408, 68),
-                AutoScroll = true
-            };
-            _statusLabel.AutoSize = true;
-            _statusLabel.MaximumSize = new Size(380, 0);
-            _statusLabel.ForeColor = Color.FromArgb(153, 105, 0);
-            statusPanel.Controls.Add(_statusLabel);
-
-            Controls.AddRange(new Control[]
-            {
-                parametersGroup, resetButton, sketchButton, buildButton, statusPanel
-            });
-
-            _parametersControl.ParametersChanged += (sender, e) =>
-            {
-                if (_showingValidationErrors)
-                {
-                    ValidateParameters(_parametersControl.GetParameters());
-                }
-                else
-                {
-                    _statusLabel.Text = string.Empty;
-                }
-            };
-
+            InitializeComponent();
             ResetParameters();
+        }
+
+        private void OnParametersChanged(object sender, EventArgs e)
+        {
+            ValidateParameters(_parametersControl.GetParameters());
+        }
+
+        private void OnResetClick(object sender, EventArgs e)
+        {
+            ResetParameters();
+        }
+
+        private void OnSketchClick(object sender, EventArgs e)
+        {
+            ShowSketch();
         }
 
         private void ResetParameters()
         {
-            _showingValidationErrors = false;
             _parametersControl.SetDefault();
             _statusLabel.Text = string.Empty;
         }
 
         private void ShowSketch()
         {
-            using (var sketch = new SketchForm(_parametersControl.GetParameters()))
+            SupportParameters parameters = _parametersControl.GetParameters();
+            if (ValidateParameters(parameters).Count > 0)
+            {
+                return;
+            }
+
+            using (var sketch = new SketchForm(parameters))
             {
                 sketch.ShowDialog(this);
             }
@@ -135,8 +78,7 @@ namespace SupportApp
         {
             var errors = parameters.Validate();
 
-            _showingValidationErrors = errors.Count > 0;
-            _statusLabel.Text = _showingValidationErrors
+            _statusLabel.Text = errors.Count > 0
                 ? "Проверьте параметры:\n" + string.Join("\n", errors.Select(x => x.Message))
                 : string.Empty;
 
@@ -178,6 +120,11 @@ namespace SupportApp
         {
             _builder.Dispose();
             base.OnFormClosed(e);
+        }
+
+        private void _parametersControl_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

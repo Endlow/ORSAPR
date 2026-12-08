@@ -5,7 +5,7 @@ namespace SupportApp
 {
     /// <summary>
     /// Обёртка над API КОМПАС-3D: создаёт документ, эскизы и операции
-    /// выдавливания/вырезания. Все ошибки оборачиваются в единый
+    /// выдавливания/вырезания. Для ряда ошибок используется
     /// <see cref="BuildException"/>.
     /// </summary>
     public class Kompas3DWrapper : IDisposable
@@ -14,13 +14,9 @@ namespace SupportApp
         private ksDocument3D _document3D;
         private ksPart _part;
 
-        public Kompas3DWrapper() : this(new KompasLauncher())
+        public Kompas3DWrapper()
         {
-        }
-
-        public Kompas3DWrapper(KompasLauncher launcher)
-        {
-            _launcher = launcher ?? throw new ArgumentNullException(nameof(launcher));
+            _launcher = new KompasLauncher();
         }
 
         public void ConnectOrStart()
