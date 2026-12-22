@@ -1,4 +1,5 @@
 using System;
+
 using Kompas6API5;
 
 namespace SupportApp
@@ -25,8 +26,8 @@ namespace SupportApp
             var type = Type.GetTypeFromProgID("KOMPAS.Application.5");
             if (type == null)
             {
-                throw new BuildException(
-                    "КОМПАС-3D не установлен или COM-сервер не зарегистрирован.");
+                throw new BuildException("КОМПАС-3D не установлен " +
+                    "или COM-сервер не зарегистрирован.");
             }
 
             try
@@ -37,7 +38,8 @@ namespace SupportApp
             catch (Exception ex)
             {
                 _kompas = null;
-                throw new BuildException("Не удалось запустить КОМПАС-3D.", ex);
+                throw new BuildException("Не удалось запустить КОМПАС-3D.",
+                    ex);
             }
         }
 

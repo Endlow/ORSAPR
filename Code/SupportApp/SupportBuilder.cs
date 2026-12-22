@@ -17,7 +17,8 @@ namespace SupportApp
 
         /// <summary>
         /// Полностью строит модель и сохраняет её по указанному пути.
-        /// Вызывающий код должен предварительно проверить размеры через Validate().
+        /// Вызывающий код должен предварительно
+        /// проверить размеры через Validate().
         /// </summary>
         public void Build(SupportParameters parameters, string filePath)
         {
@@ -42,33 +43,49 @@ namespace SupportApp
             SaveModel(filePath);
         }
 
-        /// <summary>Строит основание опоры — прямоугольную стойку L × W × H.</summary>
+        /// <summary>Строит основание опоры —
+        /// прямоугольную стойку L × W × H.</summary>
         private void BuildBase(SupportParameters parameters)
         {
-            var sketch = _wrapper.CreateSketch(1);
+            const int planeType = 1;
+            const int lineStyle = 1;
+
+            var sketch = _wrapper.CreateSketch(planeType);
             double halfLength = parameters.SupportLength / 2;
             double halfHeight = parameters.SupportHeight / 2;
 
-            sketch.Document2D.ksLineSeg(-halfLength, -halfHeight, halfLength, -halfHeight, 1);
-            sketch.Document2D.ksLineSeg(halfLength, -halfHeight, halfLength, halfHeight, 1);
-            sketch.Document2D.ksLineSeg(halfLength, halfHeight, -halfLength, halfHeight, 1);
-            sketch.Document2D.ksLineSeg(-halfLength, halfHeight, -halfLength, -halfHeight, 1);
+            sketch.Document2D.ksLineSeg(-halfLength, -halfHeight, halfLength,
+                -halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(halfLength, -halfHeight, halfLength,
+                halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(halfLength, halfHeight, -halfLength,
+                halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(-halfLength, halfHeight, -halfLength,
+                -halfHeight, lineStyle);
             sketch.Commit();
 
             _wrapper.BaseExtrude(sketch.Sketch, parameters.SupportWidth);
         }
 
-        /// <summary>Строит паз d × h глубиной p (или на всю ширину W).</summary>
+        /// <summary>Строит паз d × h глубиной p
+        /// (или на всю ширину W).</summary>
         private void BuildSlot(SupportParameters parameters)
         {
-            var sketch = _wrapper.CreateSketch(1);
+            const int planeType = 1;
+            const int lineStyle = 1;
+
+            var sketch = _wrapper.CreateSketch(planeType);
             double halfLength = parameters.GrooveLength / 2;
             double halfHeight = parameters.GrooveHeight / 2;
 
-            sketch.Document2D.ksLineSeg(-halfLength, -halfHeight, halfLength, -halfHeight, 1);
-            sketch.Document2D.ksLineSeg(halfLength, -halfHeight, halfLength, halfHeight, 1);
-            sketch.Document2D.ksLineSeg(halfLength, halfHeight, -halfLength, halfHeight, 1);
-            sketch.Document2D.ksLineSeg(-halfLength, halfHeight, -halfLength, -halfHeight, 1);
+            sketch.Document2D.ksLineSeg(-halfLength, -halfHeight, halfLength,
+                -halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(halfLength, -halfHeight, halfLength,
+                halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(halfLength, halfHeight, -halfLength,
+                halfHeight, lineStyle);
+            sketch.Document2D.ksLineSeg(-halfLength, halfHeight, -halfLength,
+                -halfHeight, lineStyle);
             sketch.Commit();
 
             double depth = parameters.ThroughSlot

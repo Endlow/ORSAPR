@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+
 using SupportApp;
 
 namespace StressTesting
@@ -24,7 +25,8 @@ namespace StressTesting
 
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
+        private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX
+            lpBuffer);
 
         private static double UsedRamGb()
         {
@@ -59,8 +61,11 @@ namespace StressTesting
         {
             int totalBuilds = args.Length > 0 ? int.Parse(args[0]) : 60;
             var parameters = SupportParameters.Default();
-            string savePath = Path.Combine(Path.GetTempPath(), "SupportStress.m3d");
-            string logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log.txt");
+            string savePath = Path.Combine(Path.GetTempPath(),
+                "SupportStress.m3d");
+            string logPath =
+                Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                    "log.txt");
 
             using (var builder = new SupportBuilder())
             using (var writer = new StreamWriter(logPath, false))
@@ -77,10 +82,12 @@ namespace StressTesting
                     double wallSeconds = stopwatch.Elapsed.TotalSeconds;
                     double cpuSeconds = KompasCpuSeconds();
                     double cpuDelta = cpuSeconds - prevCpuSeconds;
-                    double cpuPercent = i == 0 ? 0 : cpuDelta / wallSeconds * 100.0;
+                    double cpuPercent = i == 0 ? 0 :
+                        cpuDelta / wallSeconds * 100.0;
                     double ramGb = UsedRamGb();
 
-                    writer.WriteLine(string.Format("{0}\t{1:hh\\:mm\\:ss}\t{2:F3}\t{3:F1}",
+                    writer.WriteLine(string.Format(
+                        "{0}\t{1:hh\\:mm\\:ss}\t{2:F3}\t{3:F1}",
                         i + 1, stopwatch.Elapsed, ramGb, cpuPercent));
                     writer.Flush();
 

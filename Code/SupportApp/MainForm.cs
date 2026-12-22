@@ -8,7 +8,8 @@ namespace SupportApp
 {
     /// <summary>
     /// Главное окно приложения. Отвечает за компоновку, валидацию
-    /// и вызов строителя модели; геометрию строит <see cref="SupportBuilder"/>.
+    /// и вызов строителя модели; геометрию строит
+    /// <see cref="SupportBuilder"/>.
     /// </summary>
     public partial class MainForm : Form
     {
@@ -74,12 +75,14 @@ namespace SupportApp
         /// Проверяет параметры и при наличии ошибок отображает их
         /// в области состояния. Возвращает список найденных ошибок.
         /// </summary>
-        private IReadOnlyList<ValidationError> ValidateParameters(SupportParameters parameters)
+        private IReadOnlyList<ValidationError>
+            ValidateParameters(SupportParameters parameters)
         {
             var errors = parameters.Validate();
 
             _statusLabel.Text = errors.Count > 0
-                ? "Проверьте параметры:\n" + string.Join("\n", errors.Select(x => x.Message))
+                ? "Проверьте параметры:\n" + string.Join("\n",
+                    errors.Select(x => x.Message))
                 : string.Empty;
 
             return errors;
@@ -93,7 +96,8 @@ namespace SupportApp
             try
             {
                 string directory = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder.MyDocuments),
                     "ОРСАПР");
                 Directory.CreateDirectory(directory);
 
@@ -122,7 +126,7 @@ namespace SupportApp
             base.OnFormClosed(e);
         }
 
-        private void _parametersControl_Load(object sender, EventArgs e)
+        private void OnParametersControlLoad(object sender, EventArgs e)
         {
 
         }

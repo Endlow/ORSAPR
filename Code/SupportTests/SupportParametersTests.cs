@@ -1,13 +1,14 @@
 using System.Linq;
-using SupportApp;
 using Xunit;
+
+using SupportApp;
 
 namespace SupportTests
 {
     public class SupportParametersTests
     {
         [Fact]
-        public void DefaultParameters_AreValid()
+        public void DefaultParametersAreValid()
         {
             var parameters = SupportParameters.Default();
 
@@ -17,7 +18,7 @@ namespace SupportTests
         [Theory]
         [InlineData(60, 50, 100, 20, 20, 20)]
         [InlineData(150, 100, 300, 100, 80, 80)]
-        public void BoundaryParameters_AreValid(
+        public void BoundaryParametersAreValid(
             double supportLength,
             double supportWidth,
             double supportHeight,
@@ -41,71 +42,77 @@ namespace SupportTests
         [Theory]
         [InlineData(59.9)]
         [InlineData(150.1)]
-        public void LengthOutOfRange_IsReported(double supportLength)
+        public void LengthOutOfRangeIsReported(double supportLength)
         {
-            var parameters = new SupportParameters { SupportLength = supportLength };
+            var parameters = new SupportParameters { SupportLength =
+                supportLength };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.SupportLength);
+                e => e.Parameter == SupportParameterId.SupportLength);
         }
 
         [Theory]
         [InlineData(49.9)]
         [InlineData(100.1)]
-        public void WidthOutOfRange_IsReported(double supportWidth)
+        public void WidthOutOfRangeIsReported(double supportWidth)
         {
-            var parameters = new SupportParameters { SupportWidth = supportWidth };
+            var parameters = new SupportParameters { SupportWidth =
+                supportWidth };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.SupportWidth);
+                e => e.Parameter == SupportParameterId.SupportWidth);
         }
 
         [Theory]
         [InlineData(99.9)]
         [InlineData(300.1)]
-        public void HeightOutOfRange_IsReported(double supportHeight)
+        public void HeightOutOfRangeIsReported(double supportHeight)
         {
-            var parameters = new SupportParameters { SupportHeight = supportHeight };
+            var parameters = new SupportParameters { SupportHeight =
+                supportHeight };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.SupportHeight);
+                e => e.Parameter == SupportParameterId.SupportHeight);
         }
 
         [Theory]
         [InlineData(19.9)]
         [InlineData(100.1)]
-        public void GrooveLengthOutOfRange_IsReported(double grooveLength)
+        public void GrooveLengthOutOfRangeIsReported(double grooveLength)
         {
-            var parameters = new SupportParameters { GrooveLength = grooveLength };
+            var parameters = new SupportParameters { GrooveLength =
+                grooveLength };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveLength);
+                e => e.Parameter == SupportParameterId.GrooveLength);
         }
 
         [Theory]
         [InlineData(19.9)]
         [InlineData(80.1)]
-        public void GrooveHeightOutOfRange_IsReported(double grooveHeight)
+        public void GrooveHeightOutOfRangeIsReported(double grooveHeight)
         {
-            var parameters = new SupportParameters { GrooveHeight = grooveHeight };
+            var parameters = new SupportParameters { GrooveHeight =
+                grooveHeight };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveHeight);
+                e => e.Parameter == SupportParameterId.GrooveHeight);
         }
 
         [Theory]
         [InlineData(19.9)]
         [InlineData(80.1)]
-        public void GrooveDepthOutOfRange_IsReported(double grooveDepth)
+        public void GrooveDepthOutOfRangeIsReported(double grooveDepth)
         {
-            var parameters = new SupportParameters { GrooveDepth = grooveDepth };
+            var parameters = new SupportParameters { GrooveDepth =
+                grooveDepth };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveDepth);
+                e => e.Parameter == SupportParameterId.GrooveDepth);
         }
 
         [Fact]
-        public void GrooveLengthExceedsLimit_IsReportedWithHints()
+        public void GrooveLengthExceedsLimitIsReportedWithHints()
         {
             var parameters = new SupportParameters
             {
@@ -115,14 +122,14 @@ namespace SupportTests
 
             var errors = parameters.Validate();
             var error = Assert.Single(errors.Where(
-                e => e.Parameter == SupportParameter.GrooveLength));
+                e => e.Parameter == SupportParameterId.GrooveLength));
 
             Assert.Contains("60", error.Message);
             Assert.Contains("90", error.Message);
         }
 
         [Fact]
-        public void GrooveLengthEqualToLimit_IsValid()
+        public void GrooveLengthEqualToLimitIsValid()
         {
             var parameters = new SupportParameters
             {
@@ -131,11 +138,11 @@ namespace SupportTests
             };
 
             Assert.DoesNotContain(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveLength);
+                e => e.Parameter == SupportParameterId.GrooveLength);
         }
 
         [Fact]
-        public void GrooveHeightExceedsLimit_IsReported()
+        public void GrooveHeightExceedsLimitIsReported()
         {
             var parameters = new SupportParameters
             {
@@ -144,11 +151,11 @@ namespace SupportTests
             };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveHeight);
+                e => e.Parameter == SupportParameterId.GrooveHeight);
         }
 
         [Fact]
-        public void GrooveDepthExceedsLimit_IsReported()
+        public void GrooveDepthExceedsLimitIsReported()
         {
             var parameters = new SupportParameters
             {
@@ -157,11 +164,11 @@ namespace SupportTests
             };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveDepth);
+                e => e.Parameter == SupportParameterId.GrooveDepth);
         }
 
         [Fact]
-        public void TechAssignmentExample_IsValid()
+        public void TechAssignmentExampleIsValid()
         {
             var parameters = new SupportParameters
             {
@@ -177,7 +184,7 @@ namespace SupportTests
         }
 
         [Fact]
-        public void TechAssignmentExample_WithGrooveLength70_IsInvalid()
+        public void TechAssignmentExampleWithGrooveLength70IsInvalid()
         {
             var parameters = new SupportParameters
             {
@@ -193,13 +200,13 @@ namespace SupportTests
         }
 
         [Fact]
-        public void DefaultParameters_AreNotThroughSlot()
+        public void DefaultParametersAreNotThroughSlot()
         {
             Assert.False(SupportParameters.Default().ThroughSlot);
         }
 
         [Fact]
-        public void ThroughSlot_IgnoresDepthValidation()
+        public void ThroughSlotIgnoresDepthValidation()
         {
             var parameters = new SupportParameters
             {
@@ -218,7 +225,7 @@ namespace SupportTests
         [Theory]
         [InlineData(79.9)]
         [InlineData(80.1)]
-        public void ThroughSlot_AnyDepthValueIsValid(double grooveDepth)
+        public void ThroughSlotAnyDepthValueIsValid(double grooveDepth)
         {
             var parameters = new SupportParameters
             {
@@ -228,11 +235,11 @@ namespace SupportTests
             };
 
             Assert.DoesNotContain(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveDepth);
+                e => e.Parameter == SupportParameterId.GrooveDepth);
         }
 
         [Fact]
-        public void ThroughSlot_StillValidatesGrooveLength()
+        public void ThroughSlotStillValidatesGrooveLength()
         {
             var parameters = new SupportParameters
             {
@@ -242,11 +249,11 @@ namespace SupportTests
             };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveLength);
+                e => e.Parameter == SupportParameterId.GrooveLength);
         }
 
         [Fact]
-        public void ThroughSlot_StillValidatesGrooveHeight()
+        public void ThroughSlotStillValidatesGrooveHeight()
         {
             var parameters = new SupportParameters
             {
@@ -256,22 +263,22 @@ namespace SupportTests
             };
 
             Assert.Contains(parameters.Validate(),
-                e => e.Parameter == SupportParameter.GrooveHeight);
+                e => e.Parameter == SupportParameterId.GrooveHeight);
         }
 
         [Fact]
-        public void ValidationError_ContainsParameterAndMessage()
+        public void ValidationErrorContainsParameterAndMessage()
         {
             var parameters = new SupportParameters { SupportLength = 10 };
 
             var error = Assert.Single(parameters.Validate());
 
-            Assert.Equal(SupportParameter.SupportLength, error.Parameter);
+            Assert.Equal(SupportParameterId.SupportLength, error.Parameter);
             Assert.Contains("длины опоры L", error.Message);
         }
 
         [Fact]
-        public void Validate_ReportsMultipleErrorsWithTheirParameterIdentifiers()
+        public void ValidateReportsMultipleParameterErrors()
         {
             var parameters = new SupportParameters
             {
@@ -283,25 +290,28 @@ namespace SupportTests
             var errors = parameters.Validate();
 
             Assert.Equal(2, errors.Count);
-            Assert.Contains(errors, e => e.Parameter == SupportParameter.SupportLength &&
+            Assert.Contains(errors,
+                e => e.Parameter == SupportParameterId.SupportLength &&
                 e.Message.Contains("длины опоры L"));
-            Assert.Contains(errors, e => e.Parameter == SupportParameter.SupportWidth &&
+            Assert.Contains(errors,
+                e => e.Parameter == SupportParameterId.SupportWidth &&
                 e.Message.Contains("ширины опоры W"));
         }
 
         [Fact]
-        public void Validate_DependencyErrorIdentifiesGrooveAndExplainsBothCorrections()
+        public void ValidateDependencyErrorExplainsCorrections()
         {
-            var parameters = new SupportParameters { SupportLength = 80, GrooveLength = 70 };
+            var parameters = new SupportParameters { SupportLength = 80,
+                GrooveLength = 70 };
 
             var error = Assert.Single(parameters.Validate());
 
-            Assert.Equal(SupportParameter.GrooveLength, error.Parameter);
+            Assert.Equal(SupportParameterId.GrooveLength, error.Parameter);
             Assert.Contains("Уменьшите d или увеличьте L", error.Message);
         }
 
         [Fact]
-        public void Validate_DoesNotDuplicateDependencyError_WhenBothParametersAreInvalid()
+        public void ValidateAvoidsDuplicateErrorForInvalidParameters()
         {
             var parameters = new SupportParameters
             {
@@ -312,8 +322,10 @@ namespace SupportTests
             var errors = parameters.Validate();
 
             Assert.Equal(2, errors.Count);
-            Assert.Contains(errors, e => e.Parameter == SupportParameter.SupportLength);
-            Assert.Contains(errors, e => e.Parameter == SupportParameter.GrooveLength);
+            Assert.Contains(errors,
+                e => e.Parameter == SupportParameterId.SupportLength);
+            Assert.Contains(errors,
+                e => e.Parameter == SupportParameterId.GrooveLength);
         }
     }
 }

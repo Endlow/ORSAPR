@@ -6,12 +6,12 @@ namespace SupportApp
 {
     /// <summary>
     /// Пользовательский контрол ввода параметров опоры. Хранит коллекцию
-    /// полей ввода, привязанных к <see cref="SupportParameter"/>.
+    /// полей ввода, привязанных к <see cref="SupportParameterId"/>.
     /// </summary>
     public partial class SupportParametersControl : UserControl
     {
-        private readonly Dictionary<SupportParameter, NumericUpDown> _fields =
-            new Dictionary<SupportParameter, NumericUpDown>();
+        private readonly Dictionary<SupportParameterId, NumericUpDown>
+            _fields = new Dictionary<SupportParameterId, NumericUpDown>();
 
         public event EventHandler ParametersChanged;
 
@@ -21,12 +21,12 @@ namespace SupportApp
         public SupportParametersControl()
         {
             InitializeComponent();
-            _fields.Add(SupportParameter.SupportLength, supportLengthInput);
-            _fields.Add(SupportParameter.SupportWidth, supportWidthInput);
-            _fields.Add(SupportParameter.SupportHeight, supportHeightInput);
-            _fields.Add(SupportParameter.GrooveLength, grooveLengthInput);
-            _fields.Add(SupportParameter.GrooveHeight, grooveHeightInput);
-            _fields.Add(SupportParameter.GrooveDepth, grooveDepthInput);
+            _fields.Add(SupportParameterId.SupportLength, supportLengthInput);
+            _fields.Add(SupportParameterId.SupportWidth, supportWidthInput);
+            _fields.Add(SupportParameterId.SupportHeight, supportHeightInput);
+            _fields.Add(SupportParameterId.GrooveLength, grooveLengthInput);
+            _fields.Add(SupportParameterId.GrooveHeight, grooveHeightInput);
+            _fields.Add(SupportParameterId.GrooveDepth, grooveDepthInput);
         }
 
         private void OnThroughSlotChanged(object sender, EventArgs e)
@@ -40,22 +40,32 @@ namespace SupportApp
             ParameterEditCompleted?.Invoke(this, EventArgs.Empty);
         }
 
-        /// <summary>Читает значения из полей ввода и формирует модель параметров.</summary>
+        /// <summary>
+        /// Читает значения полей и формирует модель параметров.
+        /// </summary>
         public SupportParameters GetParameters()
         {
             return new SupportParameters
             {
-                SupportLength = (double)_fields[SupportParameter.SupportLength].Value,
-                SupportWidth = (double)_fields[SupportParameter.SupportWidth].Value,
-                SupportHeight = (double)_fields[SupportParameter.SupportHeight].Value,
-                GrooveLength = (double)_fields[SupportParameter.GrooveLength].Value,
-                GrooveHeight = (double)_fields[SupportParameter.GrooveHeight].Value,
-                GrooveDepth = (double)_fields[SupportParameter.GrooveDepth].Value,
+                SupportLength =
+                    (double)_fields[SupportParameterId.SupportLength].Value,
+                SupportWidth =
+                    (double)_fields[SupportParameterId.SupportWidth].Value,
+                SupportHeight =
+                    (double)_fields[SupportParameterId.SupportHeight].Value,
+                GrooveLength =
+                    (double)_fields[SupportParameterId.GrooveLength].Value,
+                GrooveHeight =
+                    (double)_fields[SupportParameterId.GrooveHeight].Value,
+                GrooveDepth =
+                    (double)_fields[SupportParameterId.GrooveDepth].Value,
                 ThroughSlot = _throughSlot.Checked
             };
         }
 
-        /// <summary>Заполняет поля ввода значениями из переданной модели.</summary>
+        /// <summary>
+        /// Заполняет поля значениями из переданной модели.
+        /// </summary>
         public void SetParameters(SupportParameters parameters)
         {
             if (parameters == null)
@@ -64,12 +74,18 @@ namespace SupportApp
             }
 
             _throughSlot.Checked = parameters.ThroughSlot;
-            _fields[SupportParameter.SupportLength].Value = (decimal)parameters.SupportLength;
-            _fields[SupportParameter.SupportWidth].Value = (decimal)parameters.SupportWidth;
-            _fields[SupportParameter.SupportHeight].Value = (decimal)parameters.SupportHeight;
-            _fields[SupportParameter.GrooveLength].Value = (decimal)parameters.GrooveLength;
-            _fields[SupportParameter.GrooveHeight].Value = (decimal)parameters.GrooveHeight;
-            _fields[SupportParameter.GrooveDepth].Value = (decimal)parameters.GrooveDepth;
+            _fields[SupportParameterId.SupportLength].Value =
+                (decimal)parameters.SupportLength;
+            _fields[SupportParameterId.SupportWidth].Value =
+                (decimal)parameters.SupportWidth;
+            _fields[SupportParameterId.SupportHeight].Value =
+                (decimal)parameters.SupportHeight;
+            _fields[SupportParameterId.GrooveLength].Value =
+                (decimal)parameters.GrooveLength;
+            _fields[SupportParameterId.GrooveHeight].Value =
+                (decimal)parameters.GrooveHeight;
+            _fields[SupportParameterId.GrooveDepth].Value =
+                (decimal)parameters.GrooveDepth;
         }
 
         public void SetDefault()

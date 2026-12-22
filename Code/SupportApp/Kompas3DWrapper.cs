@@ -1,4 +1,5 @@
 using System;
+
 using Kompas6API5;
 
 namespace SupportApp
@@ -39,7 +40,9 @@ namespace SupportApp
         public SketchSession CreateSketch(int planeType)
         {
             EnsureConnected();
-            ksEntity sketch = (ksEntity)_part.NewEntity(5);
+            const int sketchEntityType = 5;
+
+            ksEntity sketch = (ksEntity)_part.NewEntity(sketchEntityType);
             ksSketchDefinition sketchDef =
                 (ksSketchDefinition)sketch.GetDefinition();
             ksEntity plane =
@@ -53,7 +56,10 @@ namespace SupportApp
         public void BaseExtrude(ksEntity sketch, double depth)
         {
             EnsureConnected();
-            ksEntity boss = (ksEntity)_part.NewEntity(24);
+            const int baseExtrusionEntityType = 24;
+
+            ksEntity boss =
+                (ksEntity)_part.NewEntity(baseExtrusionEntityType);
             ksBaseExtrusionDefinition bossDef =
                 (ksBaseExtrusionDefinition)boss.GetDefinition();
             bossDef.SetThinParam(false, (short)0, 0, 0);
@@ -70,7 +76,9 @@ namespace SupportApp
         public void CutExtrude(ksEntity sketch, double depth)
         {
             EnsureConnected();
-            ksEntity cut = (ksEntity)_part.NewEntity(26);
+            const int cutExtrusionEntityType = 26;
+
+            ksEntity cut = (ksEntity)_part.NewEntity(cutExtrusionEntityType);
             ksCutExtrusionDefinition cutDef =
                 (ksCutExtrusionDefinition)cut.GetDefinition();
             cutDef.SetThinParam(false, (short)0, 0, 0);
@@ -86,7 +94,8 @@ namespace SupportApp
 
         public void SetIsoView()
         {
-            SetViewByName(new[] { "Изометрия XYZ", "Изометрия", "Isometric XYZ" });
+            SetViewByName(new[] { "Изометрия XYZ",
+                "Изометрия", "Isometric XYZ" });
         }
 
         public void SaveAs(string path)
@@ -99,16 +108,20 @@ namespace SupportApp
             catch (Exception ex)
             {
                 throw new BuildException(
-                    "Не удалось сохранить файл модели по указанному пути.\n" +
-                    "Проверьте, что папка назначения существует и доступна для записи.",
+                    "Не удалось сохранить файл " +
+                    "модели по указанному пути.\n" +
+                    "Проверьте, что папка назначения " +
+                    "существует и доступна для записи.",
                     ex);
             }
 
             if (!System.IO.File.Exists(path))
             {
                 throw new BuildException(
-                    "Не удалось сохранить файл модели по указанному пути.\n" +
-                    "Проверьте, что папка назначения существует и доступна для записи.");
+                    "Не удалось сохранить файл " +
+                    "модели по указанному пути.\n" +
+                    "Проверьте, что папка назначения " +
+                    "существует и доступна для записи.");
             }
         }
 
@@ -122,7 +135,8 @@ namespace SupportApp
                 }
                 catch (Exception)
                 {
-                    // Документ уже мог быть закрыт пользователем в КОМПАС-3D.
+                    // Документ уже мог быть
+                    // закрыт пользователем в КОМПАС-3D.
                 }
 
                 _document3D = null;
@@ -141,7 +155,8 @@ namespace SupportApp
             if (!_launcher.IsConnected)
             {
                 throw new BuildException(
-                    "Нет подключения к КОМПАС-3D. Сначала выполните ConnectOrStart().");
+                    "Нет подключения к КОМПАС-3D. " +
+                    "Сначала выполните ConnectOrStart().");
             }
         }
 
@@ -160,28 +175,6 @@ namespace SupportApp
                     return;
                 }
             }
-        }
-    }
-
-    public class SketchSession
-    {
-        public ksEntity Sketch { get; }
-
-        public ksSketchDefinition Definition { get; }
-
-        public ksDocument2D Document2D { get; }
-
-        public SketchSession(ksEntity sketch, ksSketchDefinition definition,
-            ksDocument2D document2D)
-        {
-            Sketch = sketch;
-            Definition = definition;
-            Document2D = document2D;
-        }
-
-        public void Commit()
-        {
-            Definition.EndEdit();
         }
     }
 }

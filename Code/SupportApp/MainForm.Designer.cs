@@ -36,16 +36,16 @@ namespace SupportApp
             // parametersGroup
             // 
             this.parametersGroup.Controls.Add(this._parametersControl);
-            this.parametersGroup.Location = new System.Drawing.Point(16, 12);
+            this.parametersGroup.Location = new System.Drawing.Point(2, 2);
             this.parametersGroup.Name = "parametersGroup";
-            this.parametersGroup.Size = new System.Drawing.Size(358, 270);
+            this.parametersGroup.Size = new System.Drawing.Size(344, 270);
             this.parametersGroup.TabIndex = 0;
             this.parametersGroup.TabStop = false;
             this.parametersGroup.Text = "Параметры опоры";
             // 
             // resetButton
             // 
-            this.resetButton.Location = new System.Drawing.Point(16, 283);
+            this.resetButton.Location = new System.Drawing.Point(2, 273);
             this.resetButton.Name = "resetButton";
             this.resetButton.Size = new System.Drawing.Size(78, 32);
             this.resetButton.TabIndex = 1;
@@ -55,9 +55,9 @@ namespace SupportApp
             // 
             // sketchButton
             // 
-            this.sketchButton.Location = new System.Drawing.Point(100, 283);
+            this.sketchButton.Location = new System.Drawing.Point(86, 273);
             this.sketchButton.Name = "sketchButton";
-            this.sketchButton.Size = new System.Drawing.Size(123, 32);
+            this.sketchButton.Size = new System.Drawing.Size(113, 32);
             this.sketchButton.TabIndex = 2;
             this.sketchButton.Text = "Показать эскиз";
             this.sketchButton.UseVisualStyleBackColor = true;
@@ -68,9 +68,9 @@ namespace SupportApp
             this.buildButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(120)))), ((int)(((byte)(215)))));
             this.buildButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.buildButton.ForeColor = System.Drawing.Color.White;
-            this.buildButton.Location = new System.Drawing.Point(229, 283);
+            this.buildButton.Location = new System.Drawing.Point(204, 275);
             this.buildButton.Name = "buildButton";
-            this.buildButton.Size = new System.Drawing.Size(145, 32);
+            this.buildButton.Size = new System.Drawing.Size(142, 30);
             this.buildButton.TabIndex = 3;
             this.buildButton.Text = "Построить модель";
             this.buildButton.UseVisualStyleBackColor = false;
@@ -80,9 +80,9 @@ namespace SupportApp
             // 
             this.statusPanel.AutoScroll = true;
             this.statusPanel.Controls.Add(this._statusLabel);
-            this.statusPanel.Location = new System.Drawing.Point(16, 319);
+            this.statusPanel.Location = new System.Drawing.Point(2, 309);
             this.statusPanel.Name = "statusPanel";
-            this.statusPanel.Size = new System.Drawing.Size(358, 68);
+            this.statusPanel.Size = new System.Drawing.Size(344, 68);
             this.statusPanel.TabIndex = 4;
             // 
             // _statusLabel
@@ -100,17 +100,17 @@ namespace SupportApp
             this._parametersControl.Dock = System.Windows.Forms.DockStyle.Fill;
             this._parametersControl.Location = new System.Drawing.Point(3, 21);
             this._parametersControl.Name = "_parametersControl";
-            this._parametersControl.Size = new System.Drawing.Size(352, 246);
+            this._parametersControl.Size = new System.Drawing.Size(338, 246);
             this._parametersControl.TabIndex = 0;
             this._parametersControl.ParametersChanged += new System.EventHandler(this.OnParametersChanged);
             this._parametersControl.ParameterEditCompleted += new System.EventHandler(this.OnParametersChanged);
-            this._parametersControl.Load += new System.EventHandler(this._parametersControl_Load);
+            this._parametersControl.Load += new System.EventHandler(this.OnParametersControlLoad);
             // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(390, 400);
+            this.ClientSize = new System.Drawing.Size(348, 381);
             this.Controls.Add(this.parametersGroup);
             this.Controls.Add(this.resetButton);
             this.Controls.Add(this.sketchButton);
