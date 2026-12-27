@@ -1,26 +1,27 @@
 using System;
+using System.Linq;
 using System.Reflection;
-using Xunit;
+using NUnit.Framework;
 
 using SupportApp;
 
-namespace SupportTests
+namespace SupportBuilderTests
 {
     public class SupportBuilderContractTests
     {
-        [Fact]
+        [Test]
         public void PublicConstructorsDoNotAcceptSharedDependencies()
         {
             var builderConstructor =
-                Assert.Single(typeof(SupportBuilder).GetConstructors());
+                typeof(SupportBuilder).GetConstructors().Single();
             var wrapperConstructor =
-                Assert.Single(typeof(Kompas3DWrapper).GetConstructors());
+                typeof(Kompas3DWrapper).GetConstructors().Single();
 
-            Assert.Empty(builderConstructor.GetParameters());
-            Assert.Empty(wrapperConstructor.GetParameters());
+            Assert.That(builderConstructor.GetParameters(), Is.Empty);
+            Assert.That(wrapperConstructor.GetParameters(), Is.Empty);
         }
 
-        [Fact]
+        [Test]
         public void BuildersCreateIndependentWrappersAndLaunchers()
         {
             using (var first = new SupportBuilder())
@@ -31,18 +32,18 @@ namespace SupportTests
                 var launcherField =
                     typeof(Kompas3DWrapper).GetField("_launcher",
                         BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.NotNull(wrapperField);
-                Assert.NotNull(launcherField);
+                Assert.That(wrapperField, Is.Not.Null);
+                Assert.That(launcherField, Is.Not.Null);
                 var firstWrapper = wrapperField.GetValue(first);
                 var secondWrapper = wrapperField.GetValue(second);
 
-                Assert.NotSame(firstWrapper, secondWrapper);
-                Assert.NotSame(launcherField.GetValue(firstWrapper),
-                    launcherField.GetValue(secondWrapper));
+                Assert.That(firstWrapper, Is.Not.SameAs(secondWrapper));
+                Assert.That(launcherField.GetValue(firstWrapper),
+                    Is.Not.SameAs(launcherField.GetValue(secondWrapper)));
             }
         }
 
-        [Fact]
+        [Test]
         public void BuildReturnsVoidAndSaveModelIsPrivate()
         {
             var build = typeof(SupportBuilder).GetMethod("Build",
@@ -50,14 +51,14 @@ namespace SupportTests
             var save = typeof(SupportBuilder).GetMethod("SaveModel",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
-            Assert.NotNull(build);
-            Assert.Equal(typeof(void), build.ReturnType);
-            Assert.NotNull(save);
-            Assert.True(save.IsPrivate);
-            Assert.NotNull(typeof(SupportBuilder).GetMethod("CloseModel"));
+            Assert.That(build, Is.Not.Null);
+            Assert.That(build.ReturnType, Is.EqualTo(typeof(void)));
+            Assert.That(save, Is.Not.Null);
+            Assert.That(save.IsPrivate, Is.True);
+            Assert.That(typeof(SupportBuilder).GetMethod("CloseModel"), Is.Not.Null);
         }
 
-        [Fact]
+        [Test]
         public void BuildRejectsNullParametersAndEmptyPathBeforeConnecting()
         {
             using (var builder = new SupportBuilder())

@@ -43,24 +43,32 @@ namespace SupportApp
         /// паз вырезается на всю ширину W.</summary>
         public bool ThroughSlot { get; set; }
 
+        /// <summary>Возвращает допустимый диапазон длины опоры в миллиметрах.</summary>
         public static (double Min, double Max) SupportLengthRange =>
             (60, 150);
 
+        /// <summary>Возвращает допустимый диапазон ширины опоры в миллиметрах.</summary>
         public static (double Min, double Max) SupportWidthRange =>
             (50, 100);
 
+        /// <summary>Возвращает допустимый диапазон высоты опоры в миллиметрах.</summary>
         public static (double Min, double Max) SupportHeightRange =>
             (100, 300);
 
+        /// <summary>Возвращает допустимый диапазон длины паза в миллиметрах.</summary>
         public static (double Min, double Max) GrooveLengthRange =>
             (20, 100);
 
+        /// <summary>Возвращает допустимый диапазон высоты паза в миллиметрах.</summary>
         public static (double Min, double Max) GrooveHeightRange =>
             (20, 80);
 
+        /// <summary>Возвращает допустимый диапазон глубины паза в миллиметрах.</summary>
         public static (double Min, double Max) GrooveDepthRange =>
             (20, 80);
 
+        /// <summary>Создаёт параметры со значениями по умолчанию.</summary>
+        /// <returns>Новый объект с исходными значениями параметров.</returns>
         public static SupportParameters Default() => new SupportParameters();
 
         /// <summary>
@@ -68,25 +76,26 @@ namespace SupportApp
         /// Возвращает список ошибок; каждая ошибка привязана к параметру
         /// через <see cref="ValidationError.Parameter"/>.
         /// </summary>
+        /// <returns>Список обнаруженных ошибок; пустой список означает отсутствие ошибок.</returns>
         public IReadOnlyList<ValidationError> Validate()
         {
             var errors = new List<ValidationError>();
 
             CheckRange(errors, SupportParameterId.SupportLength,
-                SupportLength, SupportLengthRange);
+                SupportLength, SupportLengthRange, "длины опоры L");
             CheckRange(errors, SupportParameterId.SupportWidth,
-                SupportWidth, SupportWidthRange);
+                SupportWidth, SupportWidthRange, "ширины опоры W");
             CheckRange(errors, SupportParameterId.SupportHeight,
-                SupportHeight, SupportHeightRange);
+                SupportHeight, SupportHeightRange, "высоты опоры H");
             CheckRange(errors, SupportParameterId.GrooveLength,
-                GrooveLength, GrooveLengthRange);
+                GrooveLength, GrooveLengthRange, "длины паза d");
             CheckRange(errors, SupportParameterId.GrooveHeight,
-                GrooveHeight, GrooveHeightRange);
+                GrooveHeight, GrooveHeightRange, "высоты паза h");
 
             if (!ThroughSlot)
             {
                 CheckRange(errors, SupportParameterId.GrooveDepth,
-                    GrooveDepth, GrooveDepthRange);
+                    GrooveDepth, GrooveDepthRange, "глубины паза p");
             }
 
             // Зависимости параметров (п. 3.1.1 ТЗ):
@@ -141,14 +150,20 @@ namespace SupportApp
             return errors;
         }
 
+        /// <summary>Добавляет ошибку, если значение находится вне диапазона.</summary>
+        /// <param name="errors">Список найденных ошибок.</param>
+        /// <param name="parameter">Идентификатор проверяемого параметра.</param>
+        /// <param name="value">Проверяемое значение в миллиметрах.</param>
+        /// <param name="range">Допустимые границы значения.</param>
+        /// <param name="displayName">Читаемое название параметра для сообщения.</param>
         private static void CheckRange(List<ValidationError> errors,
             SupportParameterId parameter, double value,
-            (double Min, double Max) range)
+            (double Min, double Max) range, string displayName)
         {
             if (value < range.Min || value > range.Max)
             {
                 errors.Add(new ValidationError(parameter,
-                    "Значение " + GetDisplayName(parameter) + " = " +
+                    "Значение " + displayName + " = " +
                     value.ToString("0.##") +
                     " мм выходит за допустимый диапазон [" +
                     range.Min.ToString("0.##") + "; "
@@ -156,31 +171,15 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Проверяет, содержит ли список ошибку данного параметра.</summary>
+        /// <param name="errors">Список найденных ошибок.</param>
+        /// <param name="parameter">Идентификатор проверяемого параметра.</param>
+        /// <returns>Признак наличия ошибки для данного параметра.</returns>
         private static bool HasError(List<ValidationError> errors,
             SupportParameterId parameter)
         {
             return errors.Exists(e => e.Parameter == parameter);
         }
 
-        private static string GetDisplayName(SupportParameterId parameter)
-        {
-            switch (parameter)
-            {
-                case SupportParameterId.SupportLength:
-                    return "длины опоры L";
-                case SupportParameterId.SupportWidth:
-                    return "ширины опоры W";
-                case SupportParameterId.SupportHeight:
-                    return "высоты опоры H";
-                case SupportParameterId.GrooveLength:
-                    return "длины паза d";
-                case SupportParameterId.GrooveHeight:
-                    return "высоты паза h";
-                case SupportParameterId.GrooveDepth:
-                    return "глубины паза p";
-                default:
-                    return parameter.ToString();
-            }
-        }
     }
 }

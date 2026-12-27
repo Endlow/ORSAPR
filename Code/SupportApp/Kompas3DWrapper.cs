@@ -11,20 +11,26 @@ namespace SupportApp
     /// </summary>
     public class Kompas3DWrapper : IDisposable
     {
+        /// <summary>Подключатель к COM-серверу КОМПАС-3D.</summary>
         private readonly KompasLauncher _launcher;
+        /// <summary>Текущий трёхмерный документ.</summary>
         private ksDocument3D _document3D;
+        /// <summary>Текущий компонент создаваемой детали.</summary>
         private ksPart _part;
 
+        /// <summary>Создаёт обёртку с собственным подключателем к КОМПАС-3D.</summary>
         public Kompas3DWrapper()
         {
             _launcher = new KompasLauncher();
         }
 
+        /// <summary>Получает подключение через принадлежащий обёртке подключатель.</summary>
         public void ConnectOrStart()
         {
             _launcher.ConnectOrStart();
         }
 
+        /// <summary>Создаёт документ детали и получает её основной компонент.</summary>
         public void CreateNewPartDocument()
         {
             EnsureConnected();
@@ -37,6 +43,9 @@ namespace SupportApp
             _part = (ksPart)_document3D.GetPart(-1);
         }
 
+        /// <summary>Создаёт эскиз и открывает его для редактирования.</summary>
+        /// <param name="planeType">Идентификатор плоскости КОМПАС-3D.</param>
+        /// <returns>Сеанс редактирования созданного эскиза.</returns>
         public SketchSession CreateSketch(int planeType)
         {
             EnsureConnected();
@@ -53,6 +62,9 @@ namespace SupportApp
             return new SketchSession(sketch, sketchDef, doc2d);
         }
 
+        /// <summary>Строит основание операции выдавливания по эскизу.</summary>
+        /// <param name="sketch">Эскиз операции.</param>
+        /// <param name="depth">Глубина операции в миллиметрах.</param>
         public void BaseExtrude(ksEntity sketch, double depth)
         {
             EnsureConnected();
@@ -73,6 +85,9 @@ namespace SupportApp
             _part.RebuildModel();
         }
 
+        /// <summary>Выполняет вырезание по эскизу на указанную глубину.</summary>
+        /// <param name="sketch">Эскиз операции.</param>
+        /// <param name="depth">Глубина операции в миллиметрах.</param>
         public void CutExtrude(ksEntity sketch, double depth)
         {
             EnsureConnected();
@@ -92,12 +107,15 @@ namespace SupportApp
             _part.RebuildModel();
         }
 
+        /// <summary>Пытается установить изометрическое направление просмотра.</summary>
         public void SetIsoView()
         {
             SetViewByName(new[] { "Изометрия XYZ",
                 "Изометрия", "Isometric XYZ" });
         }
 
+        /// <summary>Сохраняет документ детали по указанному пути.</summary>
+        /// <param name="path">Путь к сохраняемому файлу модели.</param>
         public void SaveAs(string path)
         {
             EnsureConnected();
@@ -125,6 +143,7 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Закрывает текущий документ и сбрасывает ссылки на него.</summary>
         public void CloseDocument()
         {
             if (_document3D != null)
@@ -144,12 +163,14 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Закрывает документ и освобождает принадлежащий подключатель.</summary>
         public void Dispose()
         {
             CloseDocument();
             _launcher.Dispose();
         }
 
+        /// <summary>Проверяет наличие подключения к КОМПАС-3D.</summary>
         private void EnsureConnected()
         {
             if (!_launcher.IsConnected)
@@ -160,6 +181,8 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Устанавливает первый найденный вид из списка имён.</summary>
+        /// <param name="names">Имена видов в порядке поиска.</param>
         private void SetViewByName(string[] names)
         {
             EnsureConnected();

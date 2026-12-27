@@ -30,6 +30,10 @@
     </COMReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SupportCore\SupportCore.csproj" />
+  </ItemGroup>
+
   <!-- Явная привязка файлов разметки для конструктора форм Visual Studio. -->
   <ItemGroup>
     <Compile Update="MainForm.cs"><SubType>Form</SubType></Compile>

@@ -13,35 +13,48 @@ namespace SupportApp
     /// </summary>
     public partial class MainForm : Form
     {
+        /// <summary>Строитель модели, принадлежащий главной форме.</summary>
         private readonly SupportBuilder _builder = new SupportBuilder();
 
+        /// <summary>Инициализирует главную форму и значения параметров.</summary>
         public MainForm()
         {
             InitializeComponent();
             ResetParameters();
         }
 
+        /// <summary>Повторно проверяет введённые параметры.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnParametersChanged(object sender, EventArgs e)
         {
             ValidateParameters(_parametersControl.GetParameters());
         }
 
+        /// <summary>Обрабатывает запрос на сброс параметров.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnResetClick(object sender, EventArgs e)
         {
             ResetParameters();
         }
 
+        /// <summary>Обрабатывает запрос на показ эскиза.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnSketchClick(object sender, EventArgs e)
         {
             ShowSketch();
         }
 
+        /// <summary>Возвращает параметры к исходным значениям и очищает состояние.</summary>
         private void ResetParameters()
         {
             _parametersControl.SetDefault();
             _statusLabel.Text = string.Empty;
         }
 
+        /// <summary>Проверяет параметры и открывает окно схематического эскиза.</summary>
         private void ShowSketch()
         {
             SupportParameters parameters = _parametersControl.GetParameters();
@@ -60,6 +73,8 @@ namespace SupportApp
         /// Обработчик кнопки «Построить модель»: читает параметры,
         /// проверяет их и только при отсутствии ошибок вызывает строителя.
         /// </summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnBuildModelClick(object sender, EventArgs e)
         {
             SupportParameters parameters = _parametersControl.GetParameters();
@@ -75,6 +90,8 @@ namespace SupportApp
         /// Проверяет параметры и при наличии ошибок отображает их
         /// в области состояния. Возвращает список найденных ошибок.
         /// </summary>
+        /// <param name="parameters">Параметры опоры.</param>
+        /// <returns>Список найденных ошибок параметров.</returns>
         private IReadOnlyList<ValidationError>
             ValidateParameters(SupportParameters parameters)
         {
@@ -88,6 +105,8 @@ namespace SupportApp
             return errors;
         }
 
+        /// <summary>Запускает построение, отображает результат или ошибку.</summary>
+        /// <param name="parameters">Параметры опоры.</param>
         private void BuildModel(SupportParameters parameters)
         {
             _statusLabel.Text = "Запуск КОМПАС-3D и построение модели…";
@@ -120,12 +139,17 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Освобождает строитель при закрытии формы.</summary>
+        /// <param name="e">Аргументы события.</param>
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             _builder.Dispose();
             base.OnFormClosed(e);
         }
 
+        /// <summary>Обрабатывает загрузку контрола параметров.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnParametersControlLoad(object sender, EventArgs e)
         {
 

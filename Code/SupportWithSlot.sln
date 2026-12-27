@@ -8,6 +8,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SupportTests", "SupportTest
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StressTesting", "StressTesting\StressTesting.csproj", "{D2A1F443-9B2E-4C0F-8D6A-71B5A9C4E3F2}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SupportCore", "SupportCore\SupportCore.csproj", "{A33AE8DC-6CAB-4E19-B960-E3E8F96A3291}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SupportBuilderTests", "SupportBuilderTests\SupportBuilderTests.csproj", "{E2C81184-FCBF-41F4-9C95-87C0D8E78C5E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -26,6 +30,14 @@ Global
 		{D2A1F443-9B2E-4C0F-8D6A-71B5A9C4E3F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D2A1F443-9B2E-4C0F-8D6A-71B5A9C4E3F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D2A1F443-9B2E-4C0F-8D6A-71B5A9C4E3F2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A33AE8DC-6CAB-4E19-B960-E3E8F96A3291}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A33AE8DC-6CAB-4E19-B960-E3E8F96A3291}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A33AE8DC-6CAB-4E19-B960-E3E8F96A3291}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A33AE8DC-6CAB-4E19-B960-E3E8F96A3291}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E2C81184-FCBF-41F4-9C95-87C0D8E78C5E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E2C81184-FCBF-41F4-9C95-87C0D8E78C5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E2C81184-FCBF-41F4-9C95-87C0D8E78C5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E2C81184-FCBF-41F4-9C95-87C0D8E78C5E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

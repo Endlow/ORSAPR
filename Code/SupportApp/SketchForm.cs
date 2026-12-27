@@ -8,13 +8,18 @@ namespace SupportApp
     /// <summary>Два схематических вида опоры с размерными линиями.</summary>
     public partial class SketchForm : Form
     {
+        /// <summary>Параметры детали, отображаемые в окне эскиза.</summary>
         private readonly SupportParameters _parameters;
 
         // Позволяет открыть форму в конструкторе Visual Studio.
+        /// <summary>Создаёт окно со схематичными видами опоры.</summary>
         public SketchForm() : this(SupportParameters.Default())
         {
         }
 
+        /// <summary>Создаёт окно со схематичными видами опоры.</summary>
+        /// <param name="parameters">Параметры опоры.</param>
+        /// <exception cref="ArgumentNullException">Переданные параметры не заданы.</exception>
         public SketchForm(SupportParameters parameters)
         {
             _parameters = parameters ??
@@ -23,6 +28,9 @@ namespace SupportApp
             sketchPlaceholder.Visible = false;
         }
 
+        /// <summary>Рисует виды опоры и размерные линии.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnPaint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -92,6 +100,15 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Рисует горизонтальную размерную линию с подписью.</summary>
+        /// <param name="g">Поверхность рисования.</param>
+        /// <param name="pen">Перо размерных линий.</param>
+        /// <param name="font">Шрифт размерной надписи.</param>
+        /// <param name="x1">Первая горизонтальная координата.</param>
+        /// <param name="x2">Вторая горизонтальная координата.</param>
+        /// <param name="edgeY">Вертикальная координата выносной линии.</param>
+        /// <param name="y">Вертикальная координата.</param>
+        /// <param name="text">Подпись размера.</param>
         private static void Horizontal(Graphics g, Pen pen, Font font,
             float x1, float x2, float edgeY, float y, string text)
         {
@@ -105,6 +122,15 @@ namespace SupportApp
                 (x1 + x2 - size.Width) / 2, y - size.Height - 1);
         }
 
+        /// <summary>Рисует вертикальную размерную линию с подписью.</summary>
+        /// <param name="g">Поверхность рисования.</param>
+        /// <param name="pen">Перо размерных линий.</param>
+        /// <param name="font">Шрифт размерной надписи.</param>
+        /// <param name="y1">Первая вертикальная координата.</param>
+        /// <param name="y2">Вторая вертикальная координата.</param>
+        /// <param name="edgeX">Горизонтальная координата выносной линии.</param>
+        /// <param name="x">Горизонтальная координата.</param>
+        /// <param name="text">Подпись размера.</param>
         private static void Vertical(Graphics g, Pen pen, Font font, float y1,
             float y2, float edgeX, float x, string text)
         {
@@ -120,6 +146,13 @@ namespace SupportApp
                 (y1 + y2 - size.Height) / 2);
         }
 
+        /// <summary>Рисует стрелку размерной линии.</summary>
+        /// <param name="g">Поверхность рисования.</param>
+        /// <param name="pen">Перо размерных линий.</param>
+        /// <param name="x">Горизонтальная координата.</param>
+        /// <param name="y">Вертикальная координата.</param>
+        /// <param name="dx">Горизонтальная составляющая направления.</param>
+        /// <param name="dy">Вертикальная составляющая направления.</param>
         private static void Arrow(Graphics g, Pen pen, float x, float y,
             float dx, float dy)
         {

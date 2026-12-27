@@ -10,14 +10,17 @@ namespace SupportApp
     /// </summary>
     public partial class SupportParametersControl : UserControl
     {
+        /// <summary>Связывает идентификаторы параметров с полями числового ввода.</summary>
         private readonly Dictionary<SupportParameterId, NumericUpDown>
             _fields = new Dictionary<SupportParameterId, NumericUpDown>();
 
+        /// <summary>Возникает при изменении режима сквозного паза.</summary>
         public event EventHandler ParametersChanged;
 
         /// <summary>Вызывается после выхода из числового поля.</summary>
         public event EventHandler ParameterEditCompleted;
 
+        /// <summary>Создаёт контрол и связывает идентификаторы с полями ввода.</summary>
         public SupportParametersControl()
         {
             InitializeComponent();
@@ -29,12 +32,18 @@ namespace SupportApp
             _fields.Add(SupportParameterId.GrooveDepth, grooveDepthInput);
         }
 
+        /// <summary>Переключает доступность глубины и уведомляет об изменении.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnThroughSlotChanged(object sender, EventArgs e)
         {
             grooveDepthInput.Enabled = !_throughSlot.Checked;
             ParametersChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        /// <summary>Уведомляет форму о завершении редактирования поля.</summary>
+        /// <param name="sender">Источник события.</param>
+        /// <param name="e">Аргументы события.</param>
         private void OnParameterValidated(object sender, EventArgs e)
         {
             ParameterEditCompleted?.Invoke(this, EventArgs.Empty);
@@ -43,6 +52,7 @@ namespace SupportApp
         /// <summary>
         /// Читает значения полей и формирует модель параметров.
         /// </summary>
+        /// <returns>Модель параметров, прочитанная из полей.</returns>
         public SupportParameters GetParameters()
         {
             return new SupportParameters
@@ -66,6 +76,8 @@ namespace SupportApp
         /// <summary>
         /// Заполняет поля значениями из переданной модели.
         /// </summary>
+        /// <param name="parameters">Параметры опоры.</param>
+        /// <exception cref="ArgumentNullException">Переданные параметры не заданы.</exception>
         public void SetParameters(SupportParameters parameters)
         {
             if (parameters == null)
@@ -88,6 +100,7 @@ namespace SupportApp
                 (decimal)parameters.GrooveDepth;
         }
 
+        /// <summary>Заполняет поля параметрами по умолчанию.</summary>
         public void SetDefault()
         {
             SetParameters(SupportParameters.Default());

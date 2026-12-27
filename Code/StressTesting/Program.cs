@@ -7,27 +7,43 @@ using SupportApp;
 
 namespace StressTesting
 {
+    /// <summary>Выполняет серию построений и записывает результаты измерений.</summary>
     internal static class Program
     {
+        /// <summary>Представляет структуру состояния памяти для Windows API.</summary>
         [StructLayout(LayoutKind.Sequential)]
         private struct MEMORYSTATUSEX
         {
+            /// <summary>Размер структуры в байтах.</summary>
             public uint dwLength;
+            /// <summary>Процент используемой физической памяти.</summary>
             public uint dwMemoryLoad;
+            /// <summary>Общий объём физической памяти в байтах.</summary>
             public ulong ullTotalPhys;
+            /// <summary>Доступный объём физической памяти в байтах.</summary>
             public ulong ullAvailPhys;
+            /// <summary>Максимальный объём фиксируемой памяти в байтах.</summary>
             public ulong ullTotalPageFile;
+            /// <summary>Доступный объём фиксируемой памяти в байтах.</summary>
             public ulong ullAvailPageFile;
+            /// <summary>Размер виртуального адресного пространства в байтах.</summary>
             public ulong ullTotalVirtual;
+            /// <summary>Доступная виртуальная память в байтах.</summary>
             public ulong ullAvailVirtual;
+            /// <summary>Зарезервированное поле Windows API.</summary>
             public ulong ullAvailExtendedVirtual;
         }
 
+        /// <summary>Получает сведения о состоянии памяти Windows.</summary>
+        /// <param name="lpBuffer">Структура для получения сведений о памяти.</param>
+        /// <returns>Признак успешного получения сведений.</returns>
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX
             lpBuffer);
 
+        /// <summary>Вычисляет объём занятой физической памяти системы.</summary>
+        /// <returns>Занятая физическая память системы в гибибайтах.</returns>
         private static double UsedRamGb()
         {
             var status = new MEMORYSTATUSEX();
@@ -36,6 +52,8 @@ namespace StressTesting
             return (status.ullTotalPhys - status.ullAvailPhys) / 1073741824.0;
         }
 
+        /// <summary>Суммирует процессорное время процессов с именем KOMPAS.</summary>
+        /// <returns>Суммарное процессорное время найденных процессов в секундах.</returns>
         private static double KompasCpuSeconds()
         {
             double total = 0;
@@ -56,6 +74,8 @@ namespace StressTesting
             return total;
         }
 
+        /// <summary>Запускает указанное число построений и сохраняет измерения.</summary>
+        /// <param name="args">Аргументы командной строки; первый задаёт число построений.</param>
         [STAThread]
         private static void Main(string[] args)
         {

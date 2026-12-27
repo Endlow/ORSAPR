@@ -10,12 +10,16 @@ namespace SupportApp
     /// </summary>
     public class KompasLauncher : IDisposable
     {
+        /// <summary>Ссылка на полученный COM-объект КОМПАС-3D.</summary>
         private KompasObject _kompas;
 
+        /// <summary>Возвращает полученный COM-объект КОМПАС-3D.</summary>
         public KompasObject Kompas => _kompas;
 
+        /// <summary>Показывает, получена ли ссылка на COM-объект.</summary>
         public bool IsConnected => _kompas != null;
 
+        /// <summary>Получает COM-объект КОМПАС-3D и делает окно видимым.</summary>
         public void ConnectOrStart()
         {
             if (IsConnected)
@@ -43,11 +47,13 @@ namespace SupportApp
             }
         }
 
+        /// <summary>Сбрасывает ссылку на COM-объект без завершения приложения.</summary>
         public void Disconnect()
         {
             _kompas = null;
         }
 
+        /// <summary>Сбрасывает ссылку на COM-объект.</summary>
         public void Dispose()
         {
             Disconnect();

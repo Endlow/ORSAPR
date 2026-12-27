@@ -8,8 +8,10 @@ namespace SupportApp
     /// </summary>
     public class SupportBuilder : IDisposable
     {
+        /// <summary>Принадлежащая строителю обёртка API КОМПАС-3D.</summary>
         private readonly Kompas3DWrapper _wrapper;
 
+        /// <summary>Создаёт строитель с собственной обёрткой API.</summary>
         public SupportBuilder()
         {
             _wrapper = new Kompas3DWrapper();
@@ -20,6 +22,10 @@ namespace SupportApp
         /// Вызывающий код должен предварительно
         /// проверить размеры через Validate().
         /// </summary>
+        /// <param name="parameters">Параметры опоры.</param>
+        /// <param name="filePath">Путь к файлу модели.</param>
+        /// <exception cref="ArgumentNullException">Параметры не заданы.</exception>
+        /// <exception cref="ArgumentException">Путь к файлу пустой.</exception>
         public void Build(SupportParameters parameters, string filePath)
         {
             if (parameters == null)
@@ -45,6 +51,7 @@ namespace SupportApp
 
         /// <summary>Строит основание опоры —
         /// прямоугольную стойку L × W × H.</summary>
+        /// <param name="parameters">Параметры опоры.</param>
         private void BuildBase(SupportParameters parameters)
         {
             const int planeType = 1;
@@ -69,6 +76,7 @@ namespace SupportApp
 
         /// <summary>Строит паз d × h глубиной p
         /// (или на всю ширину W).</summary>
+        /// <param name="parameters">Параметры опоры.</param>
         private void BuildSlot(SupportParameters parameters)
         {
             const int planeType = 1;
@@ -94,16 +102,20 @@ namespace SupportApp
             _wrapper.CutExtrude(sketch.Sketch, depth);
         }
 
+        /// <summary>Сохраняет построенную модель по указанному пути.</summary>
+        /// <param name="filePath">Путь к файлу модели.</param>
         private void SaveModel(string filePath)
         {
             _wrapper.SaveAs(filePath);
         }
 
+        /// <summary>Закрывает текущий документ модели.</summary>
         public void CloseModel()
         {
             _wrapper.CloseDocument();
         }
 
+        /// <summary>Освобождает принадлежащую строителю обёртку.</summary>
         public void Dispose()
         {
             _wrapper.Dispose();

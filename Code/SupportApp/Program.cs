@@ -2,8 +2,10 @@ using System;
 
 namespace SupportApp
 {
+    /// <summary>Содержит точку входа в приложение.</summary>
     internal static class Program
     {
+        /// <summary>Инициализирует Windows Forms и открывает главную форму.</summary>
         [STAThread]
         private static void Main()
         {
