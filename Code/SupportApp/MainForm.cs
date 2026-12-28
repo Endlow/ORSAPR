@@ -147,6 +147,7 @@ namespace SupportApp
             base.OnFormClosed(e);
         }
 
+        //TODO: remove
         /// <summary>Обрабатывает загрузку контрола параметров.</summary>
         /// <param name="sender">Источник события.</param>
         /// <param name="e">Аргументы события.</param>

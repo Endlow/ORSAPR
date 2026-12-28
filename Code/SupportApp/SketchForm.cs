@@ -33,6 +33,7 @@ namespace SupportApp
         /// <param name="e">Аргументы события.</param>
         private void OnPaint(object sender, PaintEventArgs e)
         {
+            //TODO: RSDN
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.White);
